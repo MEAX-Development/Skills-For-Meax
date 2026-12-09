@@ -1,0 +1,17 @@
+{
+  "name": "meax-vault",
+  "description": "Cifra los archivos que guarda un sistema .NET de MEAX en la NAS de Proyectos: sugiere y crea la carpeta del proyecto con su marcador, instala la librería MeaxVault (clave de la variable de entorno MEAX_VAULT_KEY, nunca en el código), cambia la E/S de archivos conservando la lógica del sistema, crea la clave de desarrollo y deja lista la migración de archivos existentes.",
+  "author": {
+    "name": "Fabian Gonzalez",
+    "email": "elfabigs03@gmail.com"
+  },
+  "keywords": [
+    "meax",
+    "cifrado",
+    "encryption",
+    "nas",
+    "aes",
+    "vault",
+    "archivos"
+  ]
+}

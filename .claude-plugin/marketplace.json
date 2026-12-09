@@ -19,6 +19,12 @@
       "source": "./plugins/connect-meaxone",
       "description": "Vincula un sistema MEAX a MEAX One como satélite: SSO del hub, latido, URLs relativas al PathBase, configuración del servidor y publicación en meaxs066, con solo el código del sistema y la carpeta de publicación.",
       "category": "development"
+    },
+    {
+      "name": "meax-vault",
+      "source": "./plugins/meax-vault",
+      "description": "Cifra los archivos que un sistema .NET de MEAX guarda en la NAS de Proyectos: crea la carpeta del proyecto con su marcador, instala la librería MeaxVault (clave de la variable de entorno MEAX_VAULT_KEY, nunca en el código), cambia la E/S de archivos conservando la lógica y deja lista la migración.",
+      "category": "development"
     }
   ]
 }
