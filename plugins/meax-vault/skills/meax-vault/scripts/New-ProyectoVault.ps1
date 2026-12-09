@@ -7,8 +7,10 @@
     -Desarrollo: crea el espejo <carpetaDesarrollo>\<area>\<proyecto> con el marcador de TU clave de desarrollo
                 (MEAX_VAULT_KEY de tu usuario). Solo se muestra su id.
     Es idempotente: si el marcador ya existe y coincide, solo completa las subcarpetas. Si no coincide, se detiene.
+    -Carpeta acepta la ruta completa o la corta <area>\<NN_Proyecto>, que se completa con raizNas de la config.
 .EXAMPLE
     .\New-ProyectoVault.ps1 -Carpeta \\10.228.26.223\Proyectos\01_rh\00_Example -Subcarpetas Contracts,Photos
+    .\New-ProyectoVault.ps1 -Carpeta 01_rh\00_Example -Subcarpetas Contracts,Photos
     .\New-ProyectoVault.ps1 -Carpeta \\10.228.26.223\Proyectos\01_rh\00_Example -Subcarpetas Contracts,Photos -Desarrollo
 .OUTPUTS
     JSON: { estado: creado|existente, entorno, carpeta, area, proyecto, idClaveProduccion, subcarpetas }
@@ -26,6 +28,9 @@ $ErrorActionPreference = 'Stop'
 
 $cfg = Get-ConfigVault
 $Carpeta = $Carpeta.Trim().TrimEnd('\', '/')
+# La forma corta <area>\<NN_Proyecto> (la que se le pregunta al usuario) se resuelve contra la raíz de la NAS. Sin
+# esto, en producción se buscaba la carpeta del área en el directorio actual y el script decía que no existía.
+if (-not [IO.Path]::IsPathRooted($Carpeta)) { $Carpeta = Join-Path $cfg.raizNas $Carpeta.TrimStart('\', '/') }
 $p = Get-PartesVault $Carpeta
 
 if ($Desarrollo) {
