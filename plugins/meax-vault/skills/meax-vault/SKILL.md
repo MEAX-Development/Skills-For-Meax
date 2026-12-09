@@ -33,6 +33,19 @@ conoces, búscala con Glob `**/meax-vault/SKILL.md`. La configuración está en 
 Los scripts son PowerShell 5.1+. Córrelos con `powershell -NoProfile -ExecutionPolicy Bypass -File "<SKILL_DIR>\scripts\<script>.ps1" ...`.
 Todos devuelven JSON.
 
+## Paso 0 · ¿Es la versión vigente?
+
+Antes de cualquier otra cosa corre `scripts/Test-VersionSkill.ps1 -Proyecto <carpeta del repo del sistema>`.
+
+- `skillAlDia: false` → dile al usuario que su skill está desactualizada (la que tiene y la publicada) y que la
+  actualice: en la app de Claude, el plugin `meax-vault` de la biblioteca de la organización; en Claude Code con el
+  marketplace de GitHub, `claude plugin marketplace update skills-for-meax`. Pregunta si sigues con la vieja o espera
+  a actualizarla; una versión vieja puede no conocer pasos que ya se aprendieron.
+- `skillAlDia: null` → no hubo red para comparar. Menciónalo en una línea y sigue.
+- `libreriaAlDia: false` → el sistema ya tiene MEAX Vault con una copia vieja de la librería. Proponle actualizarla
+  con `Install-LibreriaVault.ps1 -Actualizar` (Paso 5) y volver a compilar y probar (Paso 7).
+- Cualquier renglón de `avisos` se le pasa al usuario tal cual.
+
 ## Reglas que no se rompen
 
 1. **Nunca** pidas, leas para mostrar, imprimas, copies ni guardes el valor de una clave. Esto cubre la de producción,
@@ -224,7 +237,7 @@ Además:
 2. Arranca el sistema en Development. Si la variable se acaba de crear, cárgala en la misma línea sin mostrarla:
    `$env:MEAX_VAULT_KEY = [Environment]::GetEnvironmentVariable('MEAX_VAULT_KEY','User'); dotnet run`.
    El log debe decir:
-   `MEAX Vault listo: C:\MeaxVaultDev\... (área/proyecto, clave del proyecto <id>, producción <id>)`.
+   `MEAX Vault listo: C:\MeaxVaultDev\... (área/proyecto, clave del proyecto <id>, producción <id>, librería <versión>)`.
    Si no arranca, el mensaje dice qué falta.
 3. Prueba cada flujo que cambiaste: subir, ver o descargar, reemplazar, borrar, listar.
    - Usa la UI o `curl.exe` contra el endpoint.
@@ -333,3 +346,15 @@ No incluyas ninguna clave.
 | Un cambio de configuración pasado por línea de comandos no hizo nada | Iba después de `--meax-vault-migrar`. Ponlo antes o usa `--meax-vault-migrar=true`. |
 | `/meax-vault/migracion` responde 404 | `MigracionRemota` está en false (es lo esperado al terminar) o falta `app.MapMeaxVaultMigracion(...)`. |
 | La página del sitio no tiene estilos en el navegador de Claude | El panel bloquea los recursos del sitio. Usa Claude in Chrome u otro navegador (Paso 8). |
+
+## Al publicar una versión nueva de esta skill
+
+La versión vive en tres lugares y los tres dicen lo mismo, o `Test-VersionSkill.ps1` lo avisa:
+
+1. `plugins/meax-vault/.claude-plugin/plugin.json` → `"version"` (lo que compara contra GitHub).
+2. `.claude-plugin/marketplace.json` → `"version"` de la entrada `meax-vault`.
+3. `templates/MeaxVault/MeaxVaultVersion.cs` → `Actual` (lo que queda dentro de cada sistema y sale en su log).
+
+Sube el número menor (1.1 → 1.2) cuando cambie lo que hace la skill o la librería, y el de parche (1.1.0 → 1.1.1)
+para correcciones. Después de fusionar a `main`, vuelve a subir el plugin a la biblioteca de la organización en
+claude.ai: es una copia aparte y no se actualiza sola desde GitHub.
