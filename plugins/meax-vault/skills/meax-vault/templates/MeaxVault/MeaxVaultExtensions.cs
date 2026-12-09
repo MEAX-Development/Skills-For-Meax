@@ -41,7 +41,7 @@ public static class MeaxVaultExtensions
         try
         {
             var boveda = app.Services.GetRequiredService<IBovedaArchivos>();
-            Console.WriteLine($"MEAX Vault · migración {(soloListar ? "(solo listar)" : "")}");
+            Console.WriteLine($"MEAX Vault {MeaxVaultVersion.Actual} · migración {(soloListar ? "(solo listar)" : "")}");
             Console.WriteLine($"  Carpeta:  {boveda.Raiz}");
             Console.WriteLine($"  Proyecto: {boveda.Area}/{boveda.Proyecto}  (clave del proyecto {boveda.IdClaveProyecto}, producción {boveda.IdClaveProduccion})");
             var r = await boveda.MigrarAsync(soloListar, Console.WriteLine).ConfigureAwait(false);
@@ -80,8 +80,8 @@ internal sealed class ValidadorMeaxVault(IServiceProvider services, ILogger<Vali
         try
         {
             var b = services.GetRequiredService<IBovedaArchivos>();
-            log.LogInformation("MEAX Vault listo: {Raiz} ({Area}/{Proyecto}, clave del proyecto {IdProyecto}, producción {IdProduccion})",
-                b.Raiz, b.Area, b.Proyecto, b.IdClaveProyecto, b.IdClaveProduccion);
+            log.LogInformation("MEAX Vault listo: {Raiz} ({Area}/{Proyecto}, clave del proyecto {IdProyecto}, producción {IdProduccion}, librería {Version})",
+                b.Raiz, b.Area, b.Proyecto, b.IdClaveProyecto, b.IdClaveProduccion, MeaxVaultVersion.Actual);
         }
         catch (Exception ex)
         {

@@ -4,7 +4,8 @@
 .DESCRIPTION
     Requiere .NET 8 o superior. Si la carpeta ya existe, la actualiza solo con -Actualizar.
 .OUTPUTS
-    JSON: { estado: copiada|actualizada|existente, destino, archivos, targetFramework, web }
+    JSON: { estado: copiada|actualizada|existente, destino, archivos, version, targetFramework, web }
+    Con estado existente trae además versionInstalada, versionPlantilla y alDia.
 #>
 [CmdletBinding()]
 param(
@@ -24,10 +25,21 @@ $sdk = [string]$x.Project.Sdk
 
 $origen = Join-Path (Split-Path $PSScriptRoot -Parent) 'templates\MeaxVault'
 $destino = Join-Path (Split-Path -Parent (Resolve-Path -LiteralPath $Csproj).Path) 'MeaxVault'
+function Get-VersionLibreria([string]$Carpeta) {
+    $ruta = Join-Path $Carpeta 'MeaxVaultVersion.cs'
+    if (-not (Test-Path -LiteralPath $ruta)) { return $null }
+    $m = [regex]::Match([IO.File]::ReadAllText($ruta), 'const\s+string\s+Actual\s*=\s*"([0-9][0-9.]*)"')
+    if ($m.Success) { return $m.Groups[1].Value } else { return $null }
+}
+$versionPlantilla = Get-VersionLibreria $origen
 $estado = 'copiada'
 if (Test-Path -LiteralPath $destino) {
+    $versionInstalada = Get-VersionLibreria $destino
+    if (-not $versionInstalada) { $versionInstalada = 'anterior a 1.1.0' }
     if (-not $Actualizar) {
-        [ordered]@{ estado = 'existente'; destino = $destino; archivos = @(); targetFramework = $tf; web = ($sdk -match 'Web') } | ConvertTo-Json
+        [ordered]@{ estado = 'existente'; destino = $destino; archivos = @(); versionInstalada = $versionInstalada
+                    versionPlantilla = $versionPlantilla; alDia = ($versionInstalada -eq $versionPlantilla)
+                    targetFramework = $tf; web = ($sdk -match 'Web') } | ConvertTo-Json
         return
     }
     $estado = 'actualizada'
@@ -41,4 +53,4 @@ foreach ($f in Get-ChildItem -LiteralPath $origen -File) {
     Copy-Item -LiteralPath $f.FullName -Destination (Join-Path $destino $f.Name) -Force
     $copiados += $f.Name
 }
-[ordered]@{ estado = $estado; destino = $destino; archivos = $copiados; targetFramework = $tf; web = ($sdk -match 'Web') } | ConvertTo-Json
+[ordered]@{ estado = $estado; destino = $destino; archivos = $copiados; version = $versionPlantilla; targetFramework = $tf; web = ($sdk -match 'Web') } | ConvertTo-Json

@@ -4,5 +4,6 @@
   "idClaveProduccion": "e502804c1d1064d2",
   "servidor": "meaxs066",
   "carpetaDesarrollo": "C:\\MeaxVaultDev",
-  "subcarpetasSugeridas": []
+  "subcarpetasSugeridas": [],
+  "urlVersion": "https://raw.githubusercontent.com/MEAX-Development/Skills-For-Meax/main/plugins/meax-vault/.claude-plugin/plugin.json"
 }

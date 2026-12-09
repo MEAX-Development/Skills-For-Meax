@@ -169,7 +169,8 @@ internal sealed class EstadoMigracionRemota
               .Append($"<tr><td>Carpeta</td><td>{E(boveda.Raiz)}</td></tr>")
               .Append($"<tr><td>Proyecto</td><td>{E(boveda.Area)}/{E(boveda.Proyecto)}</td></tr>")
               .Append($"<tr><td>Clave del proyecto</td><td>{E(boveda.IdClaveProyecto)}</td></tr>")
-              .Append($"<tr><td>Clave de producción</td><td>{E(boveda.IdClaveProduccion)}</td></tr></table>");
+              .Append($"<tr><td>Clave de producción</td><td>{E(boveda.IdClaveProduccion)}</td></tr>")
+              .Append($"<tr><td>Librería</td><td>{E(MeaxVaultVersion.Actual)}</td></tr></table>");
 
             if (_inicio is not null)
             {
