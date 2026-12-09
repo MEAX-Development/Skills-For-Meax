@@ -48,6 +48,11 @@ Todos devuelven JSON.
    Si vienen de `RaicesAnteriores`, los conserva.
 6. Cambia **solo** la E/S de archivos del almacenamiento del sistema. Conserva los diccionarios, nombres, carpetas
    lógicas, validaciones, permisos y la estructura de la base de datos.
+7. **Los appsettings no se imprimen.** Nada de `Get-Content`, `cat`, `type` ni `ConvertFrom-Json` sobre un
+   `appsettings*.json`: traen comentarios, PowerShell 5.1 no los acepta y el error de `ConvertFrom-Json` imprime el
+   archivo **completo**, con la contraseña de la base. Para consultar la base usa `scripts/Invoke-ConsultaBd.ps1`, que
+   lee la cadena por dentro, corre la consulta en una transacción que se deshace y limpia los errores. Para saber qué
+   claves trae un appsettings, busca el nombre de la clave con Grep, no leas los valores.
 
 ## Paso 1 · Reconocimiento y respaldo
 
@@ -87,6 +92,14 @@ Haz las preguntas con contexto, no a ciegas.
    - Normalmente sí. Esas rutas van a `MeaxVault:RaicesAnteriores`.
    - Si la base de datos guarda rutas completas viejas, `RaicesAnteriores` las traduce solas a la NAS. No hay que
      tocar la base de datos.
+5. **¿Hay archivos que se sirven por partes?** Videos o audio que se adelantan (`enableRangeProcessing`, respuestas
+   206), o cualquier archivo que el código abra y recorra con `Seek`. Lo descifrado se lee **sólo de corrido**: no
+   admite saltar a la mitad, así que un video cifrado no se puede adelantar.
+   - Sugiere dejarlos **fuera** de la bóveda, en su carpeta de siempre. Suele ser material que no es confidencial
+     (tutoriales, videos de ayuda).
+   - Si tienen que ir cifrados, la alternativa es leerlos completos a memoria antes de servirlos, y sólo sirve para
+     archivos chicos.
+   - Lo que se quede fuera no va en `RaicesAnteriores` (la migración se lo llevaría). Ve el Paso 8.
 
 ## Paso 3 · Carpeta en la NAS (producción)
 
@@ -94,6 +107,7 @@ Haz las preguntas con contexto, no a ciegas.
 scripts/New-ProyectoVault.ps1 -Carpeta <área>\<NN_Proyecto> -Subcarpetas "A,B,C"
 ```
 
+- `-Carpeta` acepta la forma corta `<área>\<NN_Proyecto>` (se completa con `raizNas`) o la ruta completa.
 - Crea la carpeta, las subcarpetas y el marcador con `idClaveProduccion` (de la config).
 - No necesita la clave de producción.
 - Es idempotente: si ya existe con el mismo marcador, solo completa subcarpetas. Si el marcador es de otra clave o de
@@ -131,13 +145,20 @@ En desarrollo **no** se apunta a la NAS: su marcador espera la clave de producci
 
    - Con `Startup.cs`: `services.AddMeaxVault(Configuration)` en `ConfigureServices`. La línea de migración va en
      `Main` después de `Build()` (hazlo `async Task Main`).
+   - **Migración desde el navegador** (sólo proyectos web; la copia `MeaxVaultMigracionRemota.cs`): junto a los demás
+     `Map*`, después de `UseAuthorization`, agrega `app.MapMeaxVaultMigracion("<política de IT>");`.
+     - Usa la política más restringida que ya tenga el sistema (la de IT o de administración del sistema). Es
+       obligatoria: migrar mueve todos los archivos.
+     - Apagada por omisión: la ruta sólo existe con `"MigracionRemota": true`, así que la línea se queda en
+       `Program.cs` sin riesgo. Sirve para cuando nadie puede abrir una consola en el servidor (Paso 8).
 3. `appsettings.json` (producción). Sin claves:
 
    ```json
    "MeaxVault": {
      "Raiz": "\\\\10.228.26.223\\Proyectos\\<area>\\<NN_Proyecto>",
      "LeerSinCifrar": true,
-     "RaicesAnteriores": [ "<carpeta vieja, si se migra>" ]
+     "RaicesAnteriores": [ "<carpeta vieja, si se migra>" ],
+     "MigracionRemota": false
    }
    ```
 
@@ -185,6 +206,8 @@ Además:
   - deben salir de wwwroot;
   - se sirven por un endpoint que lee con `AbrirLecturaAsync` y respeta la autorización existente.
   - Revisa que nadie más dependa de esa URL.
+- **Archivos que se sirven por partes** (`enableRangeProcessing`, `Seek`): si el Paso 2 decidió dejarlos fuera, su
+  código **no se toca**: siguen con su carpeta y su `Results.File`/`PhysicalFile`. No los pases por `IBovedaArchivos`.
 - **Validaciones** de extensión, tamaño o tipo MIME se quedan igual, antes de guardar.
 - **Código síncrono:**
   - Usa `Guardar`, `LeerBytes` y `AbrirLectura`. Son seguros en ASP.NET Core porque no hay SynchronizationContext.
@@ -213,6 +236,11 @@ Además:
    - `dotnet run -- --meax-vault-migrar --meax-vault-listar`;
    - luego `dotnet run -- --meax-vault-migrar`;
    - y abre esos archivos desde el sistema.
+   - Un cambio de configuración por línea de comandos (`--MeaxVault:LeerSinCifrar=false`, etc.) va **antes** del
+     indicador, o el indicador se escribe `--meax-vault-migrar=true`. Si no, el proveedor de configuración toma el
+     argumento que sigue a `--meax-vault-migrar` como su valor y el cambio se pierde sin aviso.
+6. Cruza la base contra la carpeta (ve «Comprobar contra la base» en el Paso 8). En desarrollo se espera
+   `sinArchivo` sólo para las filas cuyos archivos no copiaste.
 
 ## Paso 8 · Producción (explícalo al usuario; no lo ejecutes sin su decisión)
 
@@ -222,18 +250,61 @@ Además:
    - Un servicio de Windows necesita reiniciarse.
 2. **Permisos:** la identidad del app pool (o del servicio) necesita Modificar en la carpeta del proyecto en la NAS.
    Cuenta de equipo `MEAX\MEAXS066$` para ApplicationPoolIdentity, o la cuenta de dominio configurada.
-3. **Publicar** como siempre. Si el usuario usa la skill `connect-meaxone`, su script de publicación sirve igual.
-4. **Migrar** en el servidor, desde la carpeta publicada, en una consola nueva de administrador
-   (para que vea la variable de máquina):
+3. **Separar lo que se migra.** No pongas la carpeta vieja completa en `RaicesAnteriores` si guarda algo más que
+   los archivos del sistema: los que se quedaron fuera en el Paso 2 (videos), el log que el sitio está escribiendo,
+   respaldos. La migración se los llevaría.
+   - Con el sitio detenido (`app_offline.htm` en la carpeta publicada), mueve **sólo** las carpetas de archivos a
+     una carpeta aparte junto a la vieja, por ejemplo `C:\Datos\App\_PorMigrar\` (conservando su árbol), y pon esa
+     ruta en `RaicesAnteriores`. Así nada nuevo se escribe ahí mientras se migra.
+   - Respalda la carpeta publicada en un lugar donde tengas escritura. Una carpeta hermana del sitio en
+     `inetpub` suele no tenerla (robocopy sale con 16): usa una del usuario.
+4. **Publicar** como siempre. Si el usuario usa la skill `connect-meaxone`, su script de publicación sirve igual.
+   El log del arranque debe decir `MEAX Vault listo: \\10.228.26.223\... (clave ... producción e502804c1d1064d2)`.
+5. **Migrar.** Dos formas, la misma migración:
+   - **Con consola en el servidor**, desde la carpeta publicada, en una consola nueva de administrador
+     (para que vea la variable de máquina):
+
+     ```powershell
+     dotnet .\<App>.dll --meax-vault-migrar --meax-vault-listar
+     dotnet .\<App>.dll --meax-vault-migrar
+     ```
+
+     Código de salida 0 = todo cifrado y verificado. Los cambios de configuración por línea de comandos van antes
+     del indicador (Paso 7).
+   - **Sin consola** (no hay acceso a meaxs066 o nadie puede abrir una de administrador): publica con
+     `"MigracionRemota": true` y abre `<URL del sitio>/meax-vault/migracion` con una cuenta de la política de IT.
+     - La página muestra la carpeta y los ids públicos; «Listar pendientes» y luego «Migrar». Corre en segundo plano
+       y la página se recarga sola; el resumen también queda en el log del servidor.
+     - `?formato=json` devuelve el estado, para leerlo sin la página.
+     - Al terminar, `"MigracionRemota": false` y vuelve a publicar: la ruta debe responder 404.
+
+   Cuando no queden pendientes ni errores, cambia `"LeerSinCifrar": false`, vacía `RaicesAnteriores` y vuelve a
+   publicar. Los originales (`_PorMigrar`) se borran a mano después de comprobar el sistema.
+6. **Comprobar contra la base.** Revisar la carpeta no basta: hay que saber que **cada** ruta que la base cita tiene
+   su `.fgs`.
 
    ```powershell
-   dotnet .\<App>.dll --meax-vault-migrar --meax-vault-listar
-   dotnet .\<App>.dll --meax-vault-migrar
+   scripts\Invoke-ConsultaBd.ps1 -Appsettings <appsettings con la cadena> -Cadena <nombre> `
+       -Consulta "SELECT <columna de ruta> AS Ruta, <columna de tamaño, si existe> AS Tamano FROM <tabla> WHERE <columna de ruta> IS NOT NULL" `
+       -Salida <scratchpad>\refs.csv
+   scripts\Test-ReferenciasVault.ps1 -Ruta \\10.228.26.223\Proyectos\<area>\<NN_Proyecto> -Rutas <scratchpad>\refs.csv
    ```
 
-   Código de salida 0 = todo cifrado y verificado. Cuando ya no queden pendientes, cambia `"LeerSinCifrar": false`.
-   Las carpetas viejas se borran a mano después de comprobar el sistema.
-5. **Verificación independiente:** la ventana "MEAX Vault · Recuperación" debe mostrar el proyecto en verde
+   - `sinArchivo` y `tamanoRaro` deben salir vacíos (el `.fgs` mide lo que el original más 94 a 109 bytes).
+   - `huerfanos` son `.fgs` que ninguna fila cita: casi siempre archivos de filas que ya se borraron. Repórtalos,
+     no los borres.
+   - Si la base guarda rutas completas viejas, pasa también `-RaicesAnteriores`.
+   - Si no hay `appsettings` con la cadena de producción en este equipo, usa el de desarrollo: suele ser la misma
+     base o una copia. Nunca leas ni copies el del servidor para esto.
+7. **Prueba en pantalla (opcional, si el usuario la quiere).** Primero con el navegador propio de Claude (el panel
+   de la app); muchas veces ya tiene la sesión del usuario.
+   - Si la página carga sin estilos o no responde a clics, el panel está bloqueando los recursos del sitio
+     (`ERR_BLOCKED_BY_CLIENT` en la consola) y Blazor no arranca: no es un error del sistema. Pide entonces usar
+     Claude in Chrome (o el navegador que el usuario prefiera) y continúa ahí, o deja que el usuario haga la prueba.
+   - Receta: abre un archivo migrado (vista y descarga, revisa que llegue con su firma, ej. `%PDF`); sube un archivo
+     de prueba marcado «borrar» en un expediente que el usuario elija; confirma que su `.fgs` apareció en la NAS y
+     **no** empieza con la firma del original; ábrelo; bórralo y confirma que el `.fgs` desapareció.
+8. **Verificación independiente:** la ventana "MEAX Vault · Recuperación" debe mostrar el proyecto en verde
    ("OK" o "Marcador") y abrir sus archivos.
 
 ## Paso 9 · Entrega
@@ -243,7 +314,8 @@ Resume:
 - ids: producción, desarrollo y proyecto;
 - archivos de código cambiados (con enlaces);
 - qué flujos se probaron y con qué resultado;
-- pasos pendientes de producción (reinicio de IIS, permisos, migración, `LeerSinCifrar: false`).
+- pasos pendientes de producción (reinicio de IIS, permisos, migración, `LeerSinCifrar: false`,
+  `MigracionRemota: false`, borrar `_PorMigrar` y los respaldos después de comprobar).
 
 No incluyas ninguna clave.
 
@@ -257,3 +329,7 @@ No incluyas ninguna clave.
 | `no existe ...\.meax-vault.json` | Falta el Paso 3 o 4, o `Raiz` apunta a otra carpeta. |
 | `El archivo es de otra clave` / `Etiqueta inválida` | El archivo es de otro proyecto o fue alterado. Ábrelo con la ventana de recuperación. |
 | `la ruta queda fuera de ...` | El código pasa una ruta completa de otra carpeta. Agrégala a `RaicesAnteriores` si es la carpeta vieja. |
+| `No existe la carpeta del área o no hay acceso` con una ruta corta | Versión vieja de `New-ProyectoVault.ps1`: pásale la ruta UNC completa. |
+| Un cambio de configuración pasado por línea de comandos no hizo nada | Iba después de `--meax-vault-migrar`. Ponlo antes o usa `--meax-vault-migrar=true`. |
+| `/meax-vault/migracion` responde 404 | `MigracionRemota` está en false (es lo esperado al terminar) o falta `app.MapMeaxVaultMigracion(...)`. |
+| La página del sitio no tiene estilos en el navegador de Claude | El panel bloquea los recursos del sitio. Usa Claude in Chrome u otro navegador (Paso 8). |

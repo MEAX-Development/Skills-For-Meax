@@ -34,7 +34,10 @@ if (Test-Path -LiteralPath $destino) {
 }
 New-Item -ItemType Directory -Path $destino -Force | Out-Null
 $copiados = @()
+$web = $sdk -match 'Web'
 foreach ($f in Get-ChildItem -LiteralPath $origen -File) {
+    # La migración desde el navegador usa ASP.NET Core: en un proyecto que no es web no compilaría.
+    if (-not $web -and $f.Name -eq 'MeaxVaultMigracionRemota.cs') { continue }
     Copy-Item -LiteralPath $f.FullName -Destination (Join-Path $destino $f.Name) -Force
     $copiados += $f.Name
 }

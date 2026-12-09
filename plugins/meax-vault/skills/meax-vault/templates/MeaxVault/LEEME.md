@@ -13,4 +13,9 @@ La puso la skill `/meax-vault`; no la edites a mano (si cambia el formato se act
 - **Migrar archivos viejos:** en el servidor, en la carpeta publicada:
   `dotnet App.dll --meax-vault-migrar --meax-vault-listar` (ver pendientes) y luego `dotnet App.dll --meax-vault-migrar`.
   Cuando termine, pon `"LeerSinCifrar": false` en appsettings.
+  - Un cambio de configuración por línea de comandos va **antes** del indicador, o el indicador se escribe
+    `--meax-vault-migrar=true`: si no, el proveedor de configuración lo toma como valor del indicador y se pierde.
+  - **Sin consola en el servidor:** `"MigracionRemota": true` en appsettings y `app.MapMeaxVaultMigracion("<política de IT>")`
+    en Program.cs. La página `<sitio>/meax-vault/migracion` lista y migra desde el navegador. Al terminar, `false` y
+    volver a publicar (la ruta deja de existir).
 - **Si no arranca:** el log dice qué falta (carpeta, marcador o clave). Los mensajes muestran ids públicos, nunca claves.

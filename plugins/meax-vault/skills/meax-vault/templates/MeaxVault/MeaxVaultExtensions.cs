@@ -3,6 +3,7 @@
 //   builder.Services.AddMeaxVault(builder.Configuration);        // lee la sección "MeaxVault"
 //   var app = builder.Build();
 //   if (await app.EjecutarMigracionMeaxVaultAsync(args)) return; // dotnet App.dll --meax-vault-migrar [--meax-vault-listar]
+//   app.MapMeaxVaultMigracion("PoliticaDeIT");                    // opcional: migrar desde el navegador (MeaxVaultMigracionRemota.cs)
 //
 // Al arrancar se valida la carpeta, el marcador y la clave; si algo no cuadra el sistema NO arranca
 // (mejor un error claro al publicar que archivos cifrados con una clave equivocada).
@@ -34,8 +35,8 @@ public static class MeaxVaultExtensions
     /// </summary>
     public static async Task<bool> EjecutarMigracionMeaxVaultAsync(this IHost app, string[] args)
     {
-        if (!args.Any(a => a.Equals(ArgMigrar, StringComparison.OrdinalIgnoreCase))) return false;
-        bool soloListar = args.Any(a => a.Equals(ArgListar, StringComparison.OrdinalIgnoreCase));
+        if (!args.Any(a => EsIndicador(a, ArgMigrar))) return false;
+        bool soloListar = args.Any(a => EsIndicador(a, ArgListar));
 
         try
         {
@@ -55,6 +56,19 @@ public static class MeaxVaultExtensions
             Environment.ExitCode = 2;
         }
         return true;
+    }
+
+    /// <summary>
+    /// Acepta <c>--meax-vault-migrar</c> y también <c>--meax-vault-migrar=true</c>. La segunda forma importa: el proveedor
+    /// de configuración de la línea de comandos toma el argumento que sigue a un <c>--clave</c> sin «=» como su valor, así
+    /// que <c>--meax-vault-migrar --MeaxVault:LeerSinCifrar false</c> se come el cambio de configuración en silencio.
+    /// </summary>
+    private static bool EsIndicador(string arg, string indicador)
+    {
+        if (arg.Equals(indicador, StringComparison.OrdinalIgnoreCase)) return true;
+        if (!arg.StartsWith(indicador + "=", StringComparison.OrdinalIgnoreCase)) return false;
+        var valor = arg[(indicador.Length + 1)..];
+        return !(valor.Equals("false", StringComparison.OrdinalIgnoreCase) || valor == "0");
     }
 }
 
