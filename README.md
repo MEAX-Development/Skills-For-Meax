@@ -9,6 +9,8 @@ como marketplace de plugins.
 | [`connect-meaxone`](plugins/connect-meaxone/skills/connect-meaxone/SKILL.md) | Vincula un sistema .NET (Blazor o MVC) a MEAX One como satélite. Solo pregunta el código del sistema y la carpeta de publicación. Instala el SSO del hub con cookie propia, el login de desarrollo y el latido; deja las URLs relativas al PathBase; arma la configuración del servidor sin mostrar secretos; publica con respaldo y `app_offline`; verifica el SSO y entrega el SQL de registro en `meax_db`. |
 | [`meax-vault`](plugins/meax-vault/skills/meax-vault/SKILL.md) | Cifra los archivos que un sistema .NET 8+ guarda en la NAS (`\\10.228.26.223\Proyectos`). Pregunta dónde se guardan, sugiere el nombre del proyecto en inglés con el esquema `NN_Nombre` y crea su carpeta con el marcador `.meax-vault.json`. Instala la librería MeaxVault, que cifra y descifra sola con la clave de la variable de entorno `MEAX_VAULT_KEY`. Cambia la E/S de archivos conservando diccionarios, base de datos y lógica; crea la clave de desarrollo, prueba y deja lista la migración de los archivos existentes. Nunca pide ni muestra claves. |
 
+| [`meax-style`](plugins/meax-style/skills/meax-style/SKILL.md) | Le da a un sistema Blazor o MVC (.NET 8+) la vista de VIMO. Hace inventario del estilo actual (MEAX ON v2, Bootstrap, Font Awesome, CSS propio), copia la librería VIMO dentro del proyecto (versión fija, sin depender del hub), cambia el marco y cada pantalla a su patrón (lista, captura, detalle, tablero) sin tocar la lógica, pregunta lo que no puede leer del código y entrega recomendaciones de diseño. Sólo diseño: la conexión y los idiomas son de las otras skills. |
+
 ## Instalación
 
 **Si el administrador lo habilitó en claude.ai:** no hay que hacer nada. Se sincroniza solo con
@@ -21,6 +23,7 @@ Claude Code al abrir una sesión.
 /plugin install translate-system@skills-for-meax
 /plugin install connect-meaxone@skills-for-meax
 /plugin install meax-vault@skills-for-meax
+/plugin install meax-style@skills-for-meax
 ```
 
 Para traer cambios: `/plugin marketplace update skills-for-meax`.
@@ -51,6 +54,15 @@ El registro en `meax_db` y el alias de IIS los hace IT; la skill entrega el SQL 
 o "cifra los archivos de este sistema". Pregunta en qué carpeta de la NAS se guardarán los
 archivos (ej. `\\10.228.26.223\Proyectos\01_rh`) y si hay archivos existentes que migrar.
 Ve [MEAX Vault](#meax-vault-archivos-cifrados) abajo.
+
+```
+/meax-style
+```
+
+o "dale la vista de VIMO a este sistema". Primero enseña el inventario y el plan por pantalla, y
+pregunta lo que necesite (departamento, uso en planta, cambios de estructura). Sirve igual para un
+sistema nuevo, uno con MEAX ON v2 o uno con Bootstrap, y para actualizar la librería de uno que ya
+la usa.
 
 **Requisitos en el equipo:** Python 3 (translate-system), PowerShell y el .NET SDK del sistema.
 Para publicar, acceso a la carpeta del servidor. Para `meax-vault`, acceso a la NAS de Proyectos.
@@ -137,6 +149,17 @@ secreta. Esa herramienta y la frase **no** están en este repo.
     ventana de recuperación.
   - Antes de publicar un cambio a la librería, compílala con `TreatWarningsAsErrors` en .NET 8 y
     prueba subir, bajar, borrar y migrar en un sistema de prueba.
+
+- **meax-style** (`plugins/meax-style/skills/meax-style/`): `vimo/`, `paquetes/` y los JSON y
+  `blazor-api.md` de `reference/` son **copia generada** del repo de VIMO; no se editan a mano. Cada
+  vez que cambie `wwwroot/vimo/` o el paquete `Vimo.Blazor` en VIMO:
+
+  ```
+  powershell -File plugins/meax-style/skills/meax-style/scripts/Update-DesdeVimo.ps1 -Vimo <repo Vimo>
+  ```
+
+  Lo que sí se edita a mano: `SKILL.md`, `reference/diseno.md` y `reference/equivalencias.md`. Los
+  sistemas ya migrados se actualizan corriendo la skill otra vez (modo actualización).
 
 - **Versiones:** `plugin.json` no fija `version` a propósito, así que cada push a `main` es una
   versión nueva. Con la sincronización automática de la organización, el cambio les llega a todos

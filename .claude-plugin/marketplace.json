@@ -26,6 +26,12 @@
       "version": "1.1.0",
       "description": "Cifra los archivos que un sistema .NET de MEAX guarda en la NAS de Proyectos: crea la carpeta del proyecto con su marcador, instala la librería MeaxVault (clave de la variable de entorno MEAX_VAULT_KEY, nunca en el código), cambia la E/S de archivos conservando la lógica y deja lista la migración.",
       "category": "development"
+    },
+    {
+      "name": "meax-style",
+      "source": "./plugins/meax-style",
+      "description": "Le da a un sistema MEAX (Blazor o MVC, .NET 8+) la vista de VIMO: lee el estilo que tiene hoy (MEAX ON v2, Bootstrap, CSS propio), lo cambia por la librería VIMO copiada en el proyecto y reacomoda cada pantalla a su patrón sin tocar la lógica. Sólo diseño.",
+      "category": "development"
     }
   ]
 }

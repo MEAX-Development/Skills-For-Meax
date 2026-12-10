@@ -1,0 +1,2155 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de componentes UI/UX · VIMO v1.0</title>
+<!-- Inter (títulos, texto y datos). En producción se aloja en el Hub: /vimo/fonts/ -->
+<link rel="stylesheet" href="../fonts/vimo-fonts.css">
+<!-- Tom Select 2.6.2 (Apache-2.0). En producción: /vimo/lib/tom-select/2.6.2/ -->
+<link rel="stylesheet" href="../lib/tom-select/2.6.2/tom-select.css">
+<link rel="stylesheet" href="../lib/tabulator/6.7.1/tabulator.min.css">
+<link rel="stylesheet" href="../vimo-template.css">
+<style>
+/* Solo estilos de la página de documentación; los componentes vienen de /vimo/vimo-template.css */
+.layout{ display:flex; min-height:100vh; }
+.nav{ position:sticky; top:0; height:100vh; flex:0 0 264px; width:264px; overflow-y:auto; background:#0C1733; color:#CBD5E1; padding:20px 14px 32px; display:flex; flex-direction:column; gap:2px; }
+.brand{ display:flex; align-items:center; gap:12px; padding:4px 10px 6px; color:#fff; text-decoration:none; }
+.brand b{ font:800 22px/1 var(--vm-font-display); letter-spacing:.02em; }
+.brand-sub{ padding:0 10px 18px 10px; font-size:12px; color:#A9B8D6; }
+.nav-group{ padding:16px 12px 6px; font-size:12px; font-weight:600; color:#A9B8D6; }
+.nav a{ display:flex; align-items:center; min-height:38px; padding:0 14px; border-radius:var(--vm-radius); color:#CBD5E1; text-decoration:none; font-size:14px; }
+.nav a:hover{ background:#152C63; color:#fff; }
+.nav a[aria-current="true"]{ background:#1F47A3; color:#fff; font-weight:600; }
+.nav a.sub{ padding-left:28px; font-size:13px; min-height:34px; }
+.nav a:focus-visible{ outline-color:#3EA1FF; }
+.shell{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; }
+.top{ position:sticky; top:0; z-index:100; display:flex; flex-wrap:wrap; align-items:center; gap:12px 16px; padding:10px 28px; background:var(--vm-surface); border-bottom:1px solid var(--vm-border); }
+.top-title{ display:flex; flex-direction:column; line-height:1.2; }
+.top-title b{ font:700 16px/1.2 var(--vm-font-display); }
+.top-title small{ font-size:12px; color:var(--vm-text-muted); }
+.top-search{ flex:1 1 220px; max-width:380px; display:flex; align-items:center; gap:8px; height:var(--vm-control-h); padding:0 12px; border:1px solid var(--vm-border-input); border-radius:var(--vm-radius); color:var(--vm-text-muted); background:var(--vm-surface); }
+.top-search input{ flex:1; min-width:0; border:0; outline:0; background:transparent; font:inherit; color:var(--vm-text); }
+.top-search:focus-within{ border-color:var(--vm-action); box-shadow:0 0 0 3px var(--vm-focus-halo); }
+.top-tools{ margin-left:auto; display:flex; align-items:center; gap:8px; }
+.ham{ display:none; }
+.content{ width:100%; max-width:1040px; padding:40px 32px 96px; margin:0 auto; }
+section.doc{ padding-top:56px; }
+section.doc:first-of-type{ padding-top:0; }
+section.doc > h2{ font-size:28px; line-height:1.25; font-weight:700; margin-bottom:12px; }
+.doc h3{ font-size:20px; line-height:1.3; font-weight:600; margin:36px 0 12px; }
+.lead{ font-size:calc(var(--vm-body-size) + 2px); color:var(--vm-text-2); max-width:72ch; margin:0 0 20px; }
+.doc p{ max-width:76ch; }
+.doc ul:not([class*="vm-"]), .doc ol:not([class*="vm-"]){ max-width:76ch; padding-left:22px; }
+.doc ul:not([class*="vm-"]) > li, .doc ol:not([class*="vm-"]) > li{ margin:6px 0; }
+.hero{ display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:32px; align-items:center; padding:36px; border-radius:var(--vm-radius-lg); background:#0C1733; color:#E6ECF5; margin-bottom:8px; }
+.hero h1{ color:#fff; font-size:40px; line-height:1.15; font-weight:800; letter-spacing:-.01em; }
+.hero p{ color:#C7D2E5; font-size:16px; margin:14px 0 0; max-width:52ch; }
+.hero-tag{ margin-top:22px; font:600 14px/1.4 var(--vm-font-display); color:#3EA1FF; }
+.hero-mark{ justify-self:center; }
+.tbl-wrap{ overflow-x:auto; border:1px solid var(--vm-border); border-radius:var(--vm-radius-lg); background:var(--vm-surface); margin:12px 0 8px; }
+table.tbl{ width:100%; border-collapse:collapse; min-width:560px; }
+.tbl th{ text-align:left; font-size:13px; font-weight:600; color:var(--vm-text-2); background:var(--vm-mist); padding:10px 14px; border-bottom:1px solid var(--vm-border); }
+.tbl td{ padding:10px 14px; border-bottom:1px solid var(--vm-border-soft); vertical-align:top; }
+.tbl tr:last-child td{ border-bottom:0; }
+.demo{ background:var(--vm-surface); border:1px solid var(--vm-border); border-radius:var(--vm-radius-lg); padding:24px; margin:12px 0 0; display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+.demo.col{ flex-direction:column; align-items:stretch; }
+.demo + pre, .demo-code{ margin-top:-1px; }
+pre{ margin:0 0 8px; background:var(--vm-code-bg); color:var(--vm-code-text); padding:16px 18px; border-radius:0 0 var(--vm-radius-lg) var(--vm-radius-lg); overflow-x:auto; font:13px/1.6 Consolas, "Cascadia Mono", ui-monospace, monospace; }
+pre.solo{ border-radius:var(--vm-radius-lg); margin-top:12px; }
+.demo:has(+ pre){ border-radius:var(--vm-radius-lg) var(--vm-radius-lg) 0 0; }
+pre code{ background:none; padding:0; color:inherit; font-size:inherit; }
+.note{ display:flex; gap:12px; padding:14px 16px; border-radius:var(--vm-radius-lg); background:var(--vm-info-bg); color:var(--vm-info-text); margin:16px 0; max-width:76ch; }
+.note.warn{ background:var(--vm-warning-bg); color:var(--vm-warning-text); }
+.note svg{ flex:0 0 20px; margin-top:2px; }
+.prog-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:22px 28px; width:100%; }
+.prog-row{ display:flex; flex-wrap:wrap; align-items:center; gap:24px; margin-top:10px; width:100%; }
+.empty-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:16px; width:100%; }
+.chart-palette{ display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+.chart-palette span{ display:inline-flex; align-items:center; gap:8px; padding:6px 12px 6px 8px; border:1px solid var(--vm-border); border-radius:var(--vm-radius-pill); background:var(--vm-surface); font-size:13px; }
+.chart-palette i{ width:18px; height:18px; border-radius:50%; display:block; }
+.grid-fallback{ padding:24px; border:1px dashed var(--vm-border-input); border-radius:var(--vm-radius-lg); color:var(--vm-text-muted); }
+.cal-row{ display:flex; flex-wrap:wrap; gap:20px; align-items:flex-start; }
+.cal-out{ font-size:13px; color:var(--vm-text-2); margin-top:8px; }
+.icon-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(180px,1fr)); gap:10px; width:100%; }
+.icon-grid div{ display:flex; align-items:center; gap:12px; padding:10px 14px; border:1px solid var(--vm-border); border-radius:var(--vm-radius-pill); background:var(--vm-surface); font-size:13px; }
+.icon-grid div span{ display:flex; flex-direction:column; line-height:1.25; }
+.icon-grid code{ font-size:11px; background:none; padding:0; color:var(--vm-text-muted); }
+.state-demo{ display:flex; flex-direction:column; gap:14px; width:100%; }
+.state-row{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+.swatches{ display:grid; grid-template-columns:repeat(auto-fill, minmax(180px,1fr)); gap:14px; margin-top:12px; }
+.swatch{ border:1px solid var(--vm-border); border-radius:var(--vm-radius-lg); overflow:hidden; background:var(--vm-surface); }
+.swatch .chip{ height:84px; display:flex; align-items:flex-end; padding:10px 12px; font-weight:600; font-size:13px; }
+.swatch .meta{ padding:10px 12px 12px; font-size:13px; display:flex; flex-direction:column; gap:2px; }
+.swatch .meta code{ align-self:flex-start; }
+.swatch .meta span{ color:var(--vm-text-muted); }
+.typespec{ display:flex; flex-direction:column; border:1px solid var(--vm-border); border-radius:var(--vm-radius-lg); background:var(--vm-surface); overflow:hidden; }
+.typespec > div{ display:grid; grid-template-columns:150px minmax(0,1fr); gap:16px; align-items:baseline; padding:14px 20px; border-top:1px solid var(--vm-border-soft); }
+.typespec > div:first-child{ border-top:0; }
+.typespec .spec{ font-size:12px; color:var(--vm-text-muted); line-height:1.4; }
+.spacebars{ display:flex; flex-direction:column; gap:8px; width:100%; }
+.spacebars div{ display:flex; align-items:center; gap:14px; font-size:13px; }
+.spacebars i{ display:block; height:14px; background:var(--vm-sky); border-radius:3px; }
+.spacebars code{ min-width:120px; }
+.shapes{ display:flex; flex-wrap:wrap; gap:16px; }
+.shape{ width:132px; height:96px; border:1px solid var(--vm-border-input); background:var(--vm-mist); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-size:13px; }
+.shape small{ color:var(--vm-text-muted); }
+.icons{ display:flex; flex-wrap:wrap; gap:20px; align-items:flex-end; color:var(--vm-text); }
+.icons figure{ margin:0; display:flex; flex-direction:column; align-items:center; gap:6px; font-size:12px; color:var(--vm-text-muted); }
+.mini{ display:grid; grid-template-columns:120px 1fr; grid-template-rows:44px 1fr; height:260px; border:1px solid var(--vm-border); border-radius:var(--vm-radius-lg); overflow:hidden; width:100%; }
+.mini-nav{ grid-row:1 / 3; background:#0C1733; padding:12px 10px; display:flex; flex-direction:column; gap:6px; }
+.mini-nav i{ display:block; height:10px; border-radius:5px; background:#24335E; }
+.mini-nav i.on{ background:#1F47A3; }
+.mini-nav i.lbl{ width:50%; height:6px; background:#3B4A75; margin-top:8px; }
+.mini-top{ background:var(--vm-surface); border-bottom:1px solid var(--vm-border); display:flex; align-items:center; gap:10px; padding:0 14px; font-size:12px; color:var(--vm-text-muted); }
+.mini-top b{ color:var(--vm-text); font-size:13px; }
+.mini-main{ background:var(--vm-bg); padding:14px; display:grid; grid-template-columns:repeat(3,1fr); gap:10px; align-content:start; }
+.mini-main i{ display:block; height:64px; border-radius:8px; background:var(--vm-surface); border:1px solid var(--vm-border); }
+.mini-main i.wide{ grid-column:1 / 4; height:44px; }
+.checks{ list-style:none; padding:0 !important; }
+.checks li{ display:flex; gap:12px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--vm-border-soft); }
+.checks input{ width:18px; height:18px; margin-top:3px; accent-color:var(--vm-action); flex:0 0 18px; }
+@media (max-width: 960px){
+  .nav{ position:fixed; z-index:300; left:0; top:0; transform:translateX(-100%); transition:transform .2s; box-shadow:var(--vm-shadow-lg); }
+  body.nav-open .nav{ transform:none; }
+  .scrim{ position:fixed; inset:0; background:rgba(7,13,31,.5); z-index:250; display:none; }
+  body.nav-open .scrim{ display:block; }
+  .ham{ display:inline-flex; }
+  .top{ padding:10px 16px; }
+  .content{ padding:28px 18px 80px; }
+  .hero{ grid-template-columns:1fr; padding:28px; }
+  .hero-mark{ display:none; }
+  .hero h1{ font-size:30px; }
+}
+@media (max-width: 560px){
+  .top-search{ order:3; flex-basis:100%; max-width:none; }
+  .top-title small{ display:none; }
+  .typespec > div{ grid-template-columns:1fr; gap:4px; }
+}
+@media print{
+  .content{ max-width:none; padding:0; }
+  pre{ white-space:pre-wrap; }
+}
+</style>
+</head>
+<body>
+<a href="#contenido" class="vm-sr-only">Saltar al contenido</a>
+<div class="scrim" data-close-nav></div>
+<div class="layout">
+
+<nav class="nav" id="nav" aria-label="Secciones de la guía">
+  <a class="brand" href="#inicio" style="padding-left:10px">
+    <svg height="30" xmlns="http://www.w3.org/2000/svg" viewBox="282 46 1176 338" role="img" aria-label="VIMO"><title>VIMO</title><g stroke-width="0"><path fill="#FFFFFF" stroke="#FFFFFF" d="M323.9 72.0L364.7 72.0A24 24 0 0 1 387.0 87.2L450.1 246.2A8 8 0 0 0 464.9 246.2L528.0 87.2A24 24 0 0 1 550.3 72.0L591.1 72.0A24 24 0 0 1 613.2 105.2L512.6 348.0A26 26 0 0 1 488.6 364.0L426.4 364.0A26 26 0 0 1 402.4 348.0L301.8 105.2A24 24 0 0 1 323.9 72.0Z"/><path fill="#FFFFFF" stroke="#FFFFFF" d="M656.0 72.0L694.0 72.0A24 24 0 0 1 718.0 96.0L718.0 340.0A24 24 0 0 1 694.0 364.0L656.0 364.0A24 24 0 0 1 632.0 340.0L632.0 96.0A24 24 0 0 1 656.0 72.0Z"/><path fill="#FFFFFF" stroke="#FFFFFF" d="M748.0 340.0L748.0 96.0A24 24 0 0 1 772.0 72.0L824.0 72.0A14 14 0 0 1 835.7 78.3L916.3 200.5A8 8 0 0 0 929.7 200.5L1010.3 78.3A14 14 0 0 1 1022.0 72.0L1074.0 72.0A24 24 0 0 1 1098.0 96.0L1098.0 340.0A24 24 0 0 1 1074.0 364.0L1038.0 364.0A24 24 0 0 1 1014.0 340.0L1014.0 233.8A6 6 0 0 0 1003.0 230.4L949.2 310.9A16 16 0 0 1 935.9 318.0L910.1 318.0A16 16 0 0 1 896.8 310.9L843.0 230.4A6 6 0 0 0 832.0 233.8L832.0 340.0A24 24 0 0 1 808.0 364.0L772.0 364.0A24 24 0 0 1 748.0 340.0Z"/><path fill="#0DF4DF" stroke="#0DF4DF" stroke-width="14" stroke-linejoin="round" d="M1165.4 313.8A155.1 155.1 0 0 1 1382.6 94.3L1362.1 117.2A124.4 124.4 0 0 0 1188.1 293.1Z"/><path fill="#0290FC" stroke="#0290FC" stroke-width="14" stroke-linejoin="round" d="M1405.7 117.7A155.1 155.1 0 0 1 1189.2 336.9L1209.2 313.5A124.4 124.4 0 0 0 1382.6 138.0Z"/><rect fill="#FFFFFF" stroke="#FFFFFF" x="1216" y="216" width="37" height="60" rx="6"/><rect fill="#FFFFFF" stroke="#FFFFFF" x="1266" y="184" width="37" height="92" rx="6"/><rect fill="#FFFFFF" stroke="#FFFFFF" x="1316" y="154" width="37" height="122" rx="6"/></g></svg>
+  </a>
+  <div class="brand-sub">Guía de componentes v1.0</div>
+  <a href="#inicio">Cómo usar esta guía</a>
+  <a href="#principios">Principios</a>
+  <div class="nav-group">Fundamentos</div>
+  <a href="#color">Color</a>
+  <a href="#tipografia">Tipografía</a>
+  <a href="#espaciado">Espaciado, forma y densidad</a>
+  <a href="#iconos">Iconografía y logotipo</a>
+  <a href="#accesibilidad">Accesibilidad</a>
+  <a href="#redaccion">Redacción</a>
+  <div class="nav-group">Construcción</div>
+  <a href="#marco">Marco de la aplicación</a>
+  <a href="#botones">Botones</a>
+  <a href="#formularios">Formularios</a>
+  <a href="#firma">Firma en pantalla</a>
+  <a href="#retro">Retroalimentación</a>
+  <a href="#modales">Ventanas modales</a>
+  <a href="#navegacion">Navegación</a>
+  <a href="#datos">Datos</a>
+  <a href="#graficas">Gráficas</a>
+  <a href="#progreso">Progreso y estados vacíos</a>
+  <a href="#arrastrar">Arrastrar y soltar</a>
+  <a href="#agenda">Agenda y calendario</a>
+  <a href="#carga">Carga, vacío y error</a>
+  <a href="#estados">Estados del sistema</a>
+  <a href="#patrones">Patrones de pantalla</a>
+  <div class="nav-group">Técnico</div>
+  <a href="#integracion">Integración técnica</a>
+  <a href="#pendientes">Decisiones pendientes</a>
+</nav>
+
+<div class="shell">
+<header class="top">
+  <button class="vm-btn vm-btn-ghost vm-btn-icon ham" type="button" aria-label="Abrir secciones" aria-controls="nav" aria-expanded="false" data-open-nav>
+    <i data-lucide="menu" width="20" height="20" aria-hidden="true"></i>
+  </button>
+  <div class="top-title"><b>Guía de componentes</b><small>Diseño y desarrollo · VIMO</small></div>
+  <label class="top-search">
+    <i data-lucide="search" width="16" height="16" stroke-width="2" aria-hidden="true"></i>
+    <span class="vm-sr-only">Buscar sección</span>
+    <input type="search" id="navSearch" data-vm-search placeholder="Buscar sección…" autocomplete="off">
+  </label>
+  <div class="top-tools">
+    <label class="vm-switch"><input type="checkbox" id="plantaSw" data-vm-planta><span class="trk"></span>Modo planta</label>
+    <button class="vm-btn vm-btn-ghost vm-btn-icon vm-tip" type="button" id="themeBtn" data-vm-theme data-vm-tip="Cambiar tema" aria-label="Cambiar a tema oscuro">
+      <i data-lucide="moon" width="20" height="20" aria-hidden="true"></i>
+    </button>
+  </div>
+  <div class="vm-netbar" id="netbar" role="status" aria-live="polite" hidden></div>
+</header>
+
+<main class="content" id="contenido">
+
+<!-- ================= INICIO ================= -->
+<section class="doc" id="inicio" aria-labelledby="h-inicio">
+  <div class="hero">
+    <div>
+      <h1 id="h-inicio">Guía de componentes UI/UX</h1>
+      <p>El aspecto y el comportamiento únicos de VIMO y de todos sus sistemas, para que nadie sienta que cambió de aplicación al pasar de un departamento a otro.</p>
+      <div class="hero-tag">Visualize · Integrate · Manage · Optimize</div>
+    </div>
+    <svg class="hero-mark" width="168" height="168" viewBox="1117.5 47.5 334 334" aria-hidden="true"><title>VIMO</title><g stroke-width="0"><path fill="#0DF4DF" stroke="#0DF4DF" stroke-width="14" stroke-linejoin="round" d="M1165.4 313.8A155.1 155.1 0 0 1 1382.6 94.3L1362.1 117.2A124.4 124.4 0 0 0 1188.1 293.1Z"/><path fill="#0290FC" stroke="#0290FC" stroke-width="14" stroke-linejoin="round" d="M1405.7 117.7A155.1 155.1 0 0 1 1189.2 336.9L1209.2 313.5A124.4 124.4 0 0 0 1382.6 138.0Z"/><rect fill="#FFFFFF" stroke="#FFFFFF" x="1216" y="216" width="37" height="60" rx="6"/><rect fill="#FFFFFF" stroke="#FFFFFF" x="1266" y="184" width="37" height="92" rx="6"/><rect fill="#FFFFFF" stroke="#FFFFFF" x="1316" y="154" width="37" height="122" rx="6"/></g></svg>
+  </div>
+
+  <h3>Cómo usar esta guía</h3>
+  <p>Quien diseña lee de Principios a Marco de la aplicación; quien programa necesita además Componentes, Patrones e Integración técnica. Cada componente de esta página es real: pruébalo con el teclado, activa el Modo planta o cambia el tema desde la barra superior y verás cómo responde todo.</p>
+  <p>Regla de oro: si algo no está en esta guía, no se inventa. Se pregunta y, si se aprueba, se agrega aquí.</p>
+</section>
+
+<!-- ================= PRINCIPIOS ================= -->
+<section class="doc" id="principios" aria-labelledby="h-principios">
+  <h2 id="h-principios">Principios</h2>
+  <p class="lead">Cinco principios deciden cualquier duda que esta guía no resuelva.</p>
+  <ol>
+    <li><b>Consistencia antes que creatividad.</b> Un sistema nuevo se arma con los componentes que ya existen. Si falta uno, se propone para todos.</li>
+    <li><b>Claridad antes que decoración.</b> Sin degradados, brillos ni animaciones en bucle. El color comunica estado o acción, nunca adorna.</li>
+    <li><b>Hecho para la planta.</b> Cada componente funciona con guantes, en una terminal táctil y con luz difícil, además de en la oficina.</li>
+    <li><b>Accesible por defecto.</b> Contraste, teclado y lectores de pantalla no son extras: un componente que no los cumple no está terminado.</li>
+    <li><b>Una acción principal por pantalla.</b> El usuario siempre sabe qué sigue; lo demás es secundario o va en un menú ⋮.</li>
+  </ol>
+</section>
+
+<!-- ================= COLOR ================= -->
+<section class="doc" id="color" aria-labelledby="h-color">
+  <h2 id="h-color">Color</h2>
+  <p class="lead">Todo color sale de un token <code>--vm-*</code>; escribir un hex a mano en un sistema es un error. Los contrastes son contra blanco y aproximados.</p>
+
+  <h3>Marca</h3>
+  <div class="swatches">
+    <div class="swatch"><div class="chip" style="background:#0C1733;color:#fff">Azul marino</div><div class="meta"><code>--vm-navy</code><b>#0C1733</b><span>Menú, superficies oscuras, texto · 17.6:1</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#152C63;color:#fff">Azul profundo</div><div class="meta"><code>--vm-navy-2</code><b>#152C63</b><span>Activo o hover en fondo oscuro · 13.4:1</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#1F47A3;color:#fff">Azul principal</div><div class="meta"><code>--vm-blue</code><b>#1F47A3</b><span>Acción, enlaces, foco · 8.4:1</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#3EA1FF;color:#0C1733">Azul claro</div><div class="meta"><code>--vm-sky</code><b>#3EA1FF</b><span>Solo acento decorativo · 2.7:1</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#EEF2F7;color:#0C1733">Gris claro</div><div class="meta"><code>--vm-mist</code><b>#EEF2F7</b><span>Fondos suaves, encabezados de tabla</span></div></div>
+  </div>
+  <div class="note warn" role="note">
+    <i data-lucide="triangle-alert" width="20" height="20" aria-hidden="true"></i>
+    <span>El azul claro nunca lleva texto encima ni se usa como texto sobre fondo claro. Sobre el azul marino sí puede ser texto (6.5:1).</span>
+  </div>
+
+  <h3>Neutros</h3>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th scope="col">Token</th><th scope="col">Valor</th><th scope="col">Uso</th><th scope="col">Contraste</th></tr></thead>
+    <tbody>
+      <tr><td><code>--vm-text</code></td><td>#0C1733</td><td>Texto principal y títulos</td><td>17.6:1</td></tr>
+      <tr><td><code>--vm-text-2</code></td><td>#334155</td><td>Texto secundario</td><td>10.4:1</td></tr>
+      <tr><td><code>--vm-text-muted</code></td><td>#5B6478</td><td>Descripciones, ejes, metadatos</td><td>5.9:1</td></tr>
+      <tr><td><code>--vm-text-placeholder</code></td><td>#6B7280</td><td>Texto de ejemplo en campos</td><td>4.9:1</td></tr>
+      <tr><td><code>--vm-border-input</code></td><td>#DDE3EC</td><td>Borde fino de campos, selects y botones secundarios; se marca al pasar el mouse (<code>--vm-border-strong</code>) y en Modo planta</td><td>Decorativo</td></tr>
+      <tr><td><code>--vm-border-strong</code></td><td>#8A94A6</td><td>Casillas, interruptores, borde de campos al pasar el mouse y en Modo planta</td><td>3.1:1</td></tr>
+      <tr><td><code>--vm-border</code></td><td>#E1E7F0</td><td>Borde de paneles y tarjetas</td><td>Decorativo</td></tr>
+      <tr><td><code>--vm-border-soft</code></td><td>#EDF1F6</td><td>Separadores entre filas</td><td>Decorativo</td></tr>
+      <tr><td><code>--vm-bg</code></td><td>#F5F7FA</td><td>Fondo de la página</td><td>—</td></tr>
+      <tr><td><code>--vm-surface</code></td><td>#FFFFFF</td><td>Paneles, tarjetas, campos</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Estados</h3>
+  <p>Cada estado tiene fondo suave, texto para ese fondo y relleno sólido para botones. Los fondos son claros a propósito: el color se nota sin gritar y el texto queda con más contraste. Nunca se comunica solo con color: siempre lleva texto o un ícono con nombre.</p>
+  <div class="demo">
+    <span class="vm-badge is-success">Pagada</span>
+    <span class="vm-badge is-warning">Por aprobar</span>
+    <span class="vm-badge is-danger">Vencido</span>
+    <span class="vm-badge is-info">En proceso</span>
+    <span class="vm-badge is-neutral">Borrador</span>
+  </div>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th scope="col">Estado</th><th scope="col">Fondo</th><th scope="col">Texto</th><th scope="col">Relleno sólido</th><th scope="col">Significado</th></tr></thead>
+    <tbody>
+      <tr><td>Éxito</td><td>#E9F7EE</td><td>#166534</td><td>#15803D</td><td>Completado, aprobado, al día</td></tr>
+      <tr><td>Advertencia</td><td>#FDF1E6</td><td>#9A3412</td><td>#C2410C</td><td>Pendiente, en riesgo, por vencer</td></tr>
+      <tr><td>Peligro</td><td>#FCECEC</td><td>#991B1B</td><td>#B91C1C</td><td>Error, vencido, rechazado</td></tr>
+      <tr><td>Información</td><td>#E8F0FC</td><td>#1E40AF</td><td>#1F47A3</td><td>Aviso neutro, en proceso</td></tr>
+      <tr><td>Neutro</td><td>#EEF2F7</td><td>#152C63</td><td>—</td><td>Borrador, sin iniciar</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Departamentos, tema oscuro y gráficas</h3>
+  <p>Cada departamento tiene un acento <code>--dept-*</code> (calidad, produccion, rh, ventas, compras, finanzas, ingenieria, it, legal, mejora) para su ícono en el menú lateral, su tarjeta y la barra superior de sus sistemas, con <code>style="--dc:…"</code>. Se usa como acento, nunca como fondo de texto: antes de pintar se mezcla con blanco y queda el 70 % del color (<code>--vm-accent-mix</code>, <code>--vm-accent-base</code>), para que se vea claro y sin gritar; en íconos va sobre un fondo teñido al 9 % y sin franjas de color. Lo mismo vale para los colores de tipo de evento y de área (<code>--c</code>), los puntos del calendario y la estrella de favoritos (<code>--vm-star</code>). Sus valores están pendientes.</p>
+  <p>El tema oscuro se activa con <code>&lt;html data-theme="dark"&gt;</code> o en automático: los tokens cambian de valor, los componentes no cambian de clase. En oscuro, el color de acción pasa a ser el azul claro con texto azul marino. Pruébalo con el botón de la luna.</p>
+  <p>Las gráficas usan 6 colores en orden fijo (<code>--vm-chart-1</code> a <code>--vm-chart-6</code>): el color sigue a la entidad, verde, ámbar y rojo solo para estados, nunca dos ejes Y, y el texto nunca del color de la serie.</p>
+</section>
+
+<!-- ================= TIPOGRAFÍA ================= -->
+<section class="doc" id="tipografia" aria-labelledby="h-tipo">
+  <h2 id="h-tipo">Tipografía</h2>
+  <p class="lead">Inter para títulos, texto y datos: se lee muy bien en tamaños chicos, alinea los números en columnas y en tamaños grandes cambia sola a su forma Display, así que los títulos no necesitan otra fuente. Tiene licencia libre (OFL) y se aloja en el Hub para funcionar sin internet.</p>
+  <pre class="solo"><code>--vm-font-display: Inter, "Segoe UI", system-ui, sans-serif;
+--vm-font: Inter, "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans JP", "Yu Gothic UI", sans-serif;
+
+/* Inter completa (rsms.me/inter), no la de Google Fonts: trae los alternos para datos */
+.vm-data, .vm-grid, apex-grid { font-feature-settings: "tnum", "ss02", "zero"; }</code></pre>
+  <div class="note" role="note"><i data-lucide="info" width="20" height="20" aria-hidden="true"></i><span>La versión de Inter de Google Fonts no incluye los alternos que distinguen I, l y 1 ni el cero con diagonal. Para producción se descarga la versión completa del sitio oficial de Inter y se aloja en el Hub. El japonés usa Noto Sans JP y se carga solo cuando el usuario elige 日本語.</span></div>
+  <div class="typespec" style="margin-top:16px">
+    <div><span class="spec">Display<br>Inter 36/44 · 700</span><span style="font:700 36px/44px var(--vm-font-display);letter-spacing:-.02em">Buenos días, Karen</span></div>
+    <div><span class="spec">Título 1<br>Inter 28/36 · 700 · −0.02em</span><span style="font:700 28px/36px var(--vm-font-display);letter-spacing:-.02em">Órdenes de venta</span></div>
+    <div><span class="spec">Título 2<br>Inter 20/28 · 600</span><span style="font:600 20px/28px var(--vm-font-display)">Datos generales</span></div>
+    <div><span class="spec">Título 3<br>Inter 16/24 · 600</span><span style="font:600 16px/24px var(--vm-font)">Crédito del cliente</span></div>
+    <div><span class="spec">Cuerpo<br>Inter 14/20 · 400</span><span style="font:400 14px/20px var(--vm-font)">Con esta orden el cliente usaría el 88 % de su crédito.</span></div>
+    <div><span class="spec">Cuerpo grande<br>Inter 16/24 · 400</span><span style="font:400 16px/24px var(--vm-font)">Cuerpo en Modo planta.</span></div>
+    <div><span class="spec">Pequeño<br>Inter 13/18 · 400</span><span style="font:400 13px/18px var(--vm-font);color:var(--vm-text-muted)">Recursos Humanos · hoy</span></div>
+    <div><span class="spec">Leyenda<br>Inter 12/16 · 500</span><span style="font:500 12px/16px var(--vm-font)">Nunca menos de 12 px</span></div>
+  </div>
+  <ul>
+    <li>Pesos permitidos: 400, 500, 600 y 700. El 800 queda para el logotipo.</li>
+    <li>Números en tablas y totales con <code>font-variant-numeric: tabular-nums</code>.</li>
+    <li>Todo en tipo oración (“Órdenes de venta”); no se escriben textos completos en mayúsculas.</li>
+  </ul>
+</section>
+
+<!-- ================= ESPACIADO ================= -->
+<section class="doc" id="espaciado" aria-labelledby="h-esp">
+  <h2 id="h-esp">Espaciado, forma y densidad</h2>
+  <p class="lead">Todo se mide en múltiplos de 4 px. Esta sección reemplaza las reglas de esquinas y sombras de la v2, que se contradecían.</p>
+  <h3>Espaciado</h3>
+  <div class="demo col">
+    <div class="spacebars">
+      <div><code>--vm-space-1</code><i style="width:4px"></i>4 px · ícono y texto pequeño</div>
+      <div><code>--vm-space-2</code><i style="width:8px"></i>8 px · ícono y texto, dentro de grupos</div>
+      <div><code>--vm-space-3</code><i style="width:12px"></i>12 px · entre campos de un grupo</div>
+      <div><code>--vm-space-4</code><i style="width:16px"></i>16 px · relleno de tarjetas pequeñas</div>
+      <div><code>--vm-space-5</code><i style="width:20px"></i>20 px · relleno de paneles</div>
+      <div><code>--vm-space-6</code><i style="width:24px"></i>24 px · entre paneles, margen de página</div>
+      <div><code>--vm-space-8</code><i style="width:32px"></i>32 px · entre secciones</div>
+      <div><code>--vm-space-12</code><i style="width:48px"></i>48 px · separaciones grandes del Home</div>
+    </div>
+  </div>
+  <h3>Esquinas y elevación</h3>
+  <div class="demo">
+    <div class="shapes">
+      <div class="shape" style="border-radius:var(--vm-radius)"><b>10 px</b><small>Botones, campos, menú, búsqueda</small></div>
+      <div class="shape" style="border-radius:var(--vm-radius-lg)"><b>14 px</b><small>Tarjetas, paneles, modales</small></div>
+      <div class="shape" style="border-radius:var(--vm-radius-sm)"><b>8 px</b><small>Piezas internas</small></div>
+      <div class="shape" style="border-radius:var(--vm-radius-pill);width:180px"><b>Píldora</b><small>Insignias, contadores, chips</small></div>
+      <div class="shape" style="border-radius:var(--vm-radius-lg);background:var(--vm-surface);border-color:transparent;box-shadow:var(--vm-shadow-card)"><b>Sombra de tarjeta</b><small>Tarjetas y paneles, sin borde</small></div>
+      <div class="shape" style="border-radius:var(--vm-radius-lg);background:var(--vm-surface);border-color:transparent;box-shadow:var(--vm-shadow-sm)"><b>Sombra sm</b><small>Desplegables, al pasar el mouse</small></div>
+      <div class="shape" style="border-radius:var(--vm-radius-lg);background:var(--vm-surface);border-color:transparent;box-shadow:var(--vm-shadow-lg)"><b>Sombra lg</b><small>Modales</small></div>
+    </div>
+  </div>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th scope="col">Token</th><th scope="col">Valor</th><th scope="col">Dónde</th></tr></thead>
+    <tbody>
+      <tr><td><code>--vm-radius</code></td><td>10 px</td><td>Botones, campos de una línea, selects, número con − / +, búsqueda, segmentos, opciones del menú lateral, botón del usuario</td></tr>
+      <tr><td><code>--vm-radius-field</code></td><td>10 px</td><td>Áreas de texto y campos de varias líneas</td></tr>
+      <tr><td><code>--vm-radius-lg</code></td><td>14 px</td><td>Tarjetas, paneles, tarjetas de opción, alertas, modales, tablas, gráficas</td></tr>
+      <tr><td><code>--vm-radius-sm</code></td><td>8 px</td><td>Piezas internas: días del calendario, opciones de menú, tooltips, comentario del stepper</td></tr>
+      <tr><td><code>--vm-radius-pill</code></td><td>999 px</td><td>Insignias de estado, contadores, chips, interruptores, barras de progreso</td></tr>
+    </tbody>
+  </table></div>
+  <p>Paneles y tarjetas no llevan borde: se separan del fondo con <code>--vm-shadow-card</code>; al pasar el mouse sobre algo que se abre, sombra sm. Los campos llevan un borde claro (<code>--vm-border-input</code>) que se marca al pasar el mouse y se vuelve azul al escribir; en Modo planta el borde de los campos es fuerte. Desplegables y menús usan sombra sm y los modales sombra lg. La barra superior es translúcida con desenfoque, para que el contenido se intuya al hacer scroll. El foco nunca cambia la forma de un elemento. Orden de capas: menú 100, desplegables 200, cajón 300, modal 400, toast 500, tooltip 600.</p>
+
+  <h3>Densidad: Oficina y Planta</h3>
+  <p>El Modo planta (<code>body.vm-planta</code>) es para terminales táctiles. Actívalo arriba y mira cómo crecen botones, campos y filas de toda esta página.</p>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th scope="col">Elemento</th><th scope="col">Oficina</th><th scope="col">Planta</th></tr></thead>
+    <tbody>
+      <tr><td>Altura de botones y campos</td><td>36 px</td><td>44 px</td></tr>
+      <tr><td>Área táctil mínima</td><td>24 px</td><td>44 px</td></tr>
+      <tr><td>Texto de cuerpo</td><td>14 px</td><td>16 px</td></tr>
+      <tr><td>Fila de tabla</td><td>40 px</td><td>52 px</td></tr>
+      <tr><td>Animaciones en bucle</td><td>Solo en espera</td><td>Ninguna</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Movimiento y puntos de quiebre</h3>
+  <p>Hover 120 ms, menús 200 ms, modales 300 ms, gráficas 800 ms como máximo. Con “reducir movimiento” todo aparece sin animación. Celular: menos de 768 px. Tableta: 768 a 1099 px. Escritorio: 1100 px o más. En monitores anchos (29″ o más) el contenido de cada pantalla mide como máximo 1440 px y se centra; el Home llega a 2200 px.</p>
+</section>
+
+<!-- ================= ÍCONOS ================= -->
+<section class="doc" id="iconos" aria-labelledby="h-ico">
+  <h2 id="h-ico">Iconografía y logotipo</h2>
+  <p class="lead">Todos los íconos de VIMO salen de <a href="https://lucide.dev/">Lucide</a> (licencia ISC, versión fija 1.56.0), con trazo de 1.75 px y el color del texto que acompañan. No se dibujan íconos a mano ni se mezclan otros sets.</p>
+  <pre class="solo"><code>&lt;script src="../lib/lucide/1.56.0/lucide.min.js"&gt;&lt;/script&gt;
+
+&lt;button class="vm-btn vm-btn-secondary"&gt;&lt;i data-lucide="download"&gt;&lt;/i&gt;Exportar&lt;/button&gt;
+
+&lt;script&gt;
+lucide.createIcons({ attrs: { 'stroke-width': 1.75 } });   // al cargar la página
+const svg = VmIcon('trash-2', 18);                          // desde JS (tablas, avisos, Blazor)
+&lt;/script&gt;</code></pre>
+  <h3>Íconos estándar</h3>
+  <p>Cada acción usa siempre el mismo ícono en todos los sistemas. El nombre es el de Lucide.</p>
+  <div class="demo">
+    <div class="icon-grid">
+      <div><i data-lucide="eye" width="20" height="20" aria-hidden="true"></i><span>Ver<code>eye</code></span></div>
+      <div><i data-lucide="pencil" width="20" height="20" aria-hidden="true"></i><span>Editar<code>pencil</code></span></div>
+      <div><i data-lucide="trash-2" width="20" height="20" aria-hidden="true"></i><span>Eliminar<code>trash-2</code></span></div>
+      <div><i data-lucide="copy" width="20" height="20" aria-hidden="true"></i><span>Duplicar<code>copy</code></span></div>
+      <div><i data-lucide="plus" width="20" height="20" aria-hidden="true"></i><span>Crear<code>plus</code></span></div>
+      <div><i data-lucide="save" width="20" height="20" aria-hidden="true"></i><span>Guardar<code>save</code></span></div>
+      <div><i data-lucide="send" width="20" height="20" aria-hidden="true"></i><span>Enviar<code>send</code></span></div>
+      <div><i data-lucide="check" width="20" height="20" aria-hidden="true"></i><span>Aprobar<code>check</code></span></div>
+      <div><i data-lucide="x" width="20" height="20" aria-hidden="true"></i><span>Cerrar, rechazar<code>x</code></span></div>
+      <div><i data-lucide="download" width="20" height="20" aria-hidden="true"></i><span>Descargar, exportar<code>download</code></span></div>
+      <div><i data-lucide="upload" width="20" height="20" aria-hidden="true"></i><span>Subir, importar<code>upload</code></span></div>
+      <div><i data-lucide="printer" width="20" height="20" aria-hidden="true"></i><span>Imprimir<code>printer</code></span></div>
+      <div><i data-lucide="search" width="20" height="20" aria-hidden="true"></i><span>Buscar<code>search</code></span></div>
+      <div><i data-lucide="funnel" width="20" height="20" aria-hidden="true"></i><span>Filtrar<code>funnel</code></span></div>
+      <div><i data-lucide="ellipsis-vertical" width="20" height="20" aria-hidden="true"></i><span>Más acciones<code>ellipsis-vertical</code></span></div>
+      <div><i data-lucide="refresh-cw" width="20" height="20" aria-hidden="true"></i><span>Actualizar<code>refresh-cw</code></span></div>
+      <div><i data-lucide="calendar" width="20" height="20" aria-hidden="true"></i><span>Fecha<code>calendar</code></span></div>
+      <div><i data-lucide="clock" width="20" height="20" aria-hidden="true"></i><span>Hora<code>clock</code></span></div>
+      <div><i data-lucide="paperclip" width="20" height="20" aria-hidden="true"></i><span>Adjuntar<code>paperclip</code></span></div>
+      <div><i data-lucide="scan-barcode" width="20" height="20" aria-hidden="true"></i><span>Escanear<code>scan-barcode</code></span></div>
+      <div><i data-lucide="bell" width="20" height="20" aria-hidden="true"></i><span>Notificaciones<code>bell</code></span></div>
+      <div><i data-lucide="settings" width="20" height="20" aria-hidden="true"></i><span>Configuración<code>settings</code></span></div>
+      <div><i data-lucide="circle-check" width="20" height="20" aria-hidden="true"></i><span>Éxito<code>circle-check</code></span></div>
+      <div><i data-lucide="triangle-alert" width="20" height="20" aria-hidden="true"></i><span>Advertencia<code>triangle-alert</code></span></div>
+      <div><i data-lucide="circle-x" width="20" height="20" aria-hidden="true"></i><span>Error<code>circle-x</code></span></div>
+      <div><i data-lucide="info" width="20" height="20" aria-hidden="true"></i><span>Información<code>info</code></span></div>
+    </div>
+  </div>
+  <h3>Tamaños e íconos de departamento</h3>
+  <div class="demo">
+    <div class="icons">
+      <figure><i data-lucide="shield-check" width="16" height="16" stroke-width="2" aria-hidden="true"></i>16 px</figure>
+      <figure><i data-lucide="shield-check" width="20" height="20" aria-hidden="true"></i>20 px</figure>
+      <figure><i data-lucide="shield-check" width="24" height="24" aria-hidden="true"></i>24 px</figure>
+      <figure><i data-lucide="factory" width="24" height="24" aria-hidden="true"></i>Producción</figure>
+      <figure><i data-lucide="users" width="24" height="24" aria-hidden="true"></i>Recursos Humanos</figure>
+      <figure><i data-lucide="package" width="24" height="24" aria-hidden="true"></i>Almacén</figure>
+    </div>
+  </div>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th scope="col">Regla</th><th scope="col">Valor</th></tr></thead>
+    <tbody>
+      <tr><td>Tamaños</td><td>16 px en texto y botones pequeños, 20 px en menú y botones, 24 px en tarjetas y estados vacíos</td></tr>
+      <tr><td>Ícono solo, sin texto</td><td>Obligatorio <code>aria-label</code> y tooltip <code>data-vm-tip</code></td></tr>
+      <tr><td>Ícono junto a texto</td><td><code>aria-hidden="true"</code></td></tr>
+      <tr><td>Departamentos</td><td>Un ícono fijo por departamento, el mismo en menú, tarjeta y barra superior</td></tr>
+      <tr><td>Emojis</td><td>No se usan en la interfaz</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Logotipo</h3>
+  <div class="demo">
+    <div style="display:flex;align-items:center;padding:16px 22px;border-radius:12px;background:#FFFFFF;border:1px solid #D5DDEA"><svg height="34" xmlns="http://www.w3.org/2000/svg" viewBox="282 46 1176 338" role="img" aria-label="VIMO"><title>VIMO</title><g stroke-width="0"><path fill="#010D3E" stroke="#010D3E" d="M323.9 72.0L364.7 72.0A24 24 0 0 1 387.0 87.2L450.1 246.2A8 8 0 0 0 464.9 246.2L528.0 87.2A24 24 0 0 1 550.3 72.0L591.1 72.0A24 24 0 0 1 613.2 105.2L512.6 348.0A26 26 0 0 1 488.6 364.0L426.4 364.0A26 26 0 0 1 402.4 348.0L301.8 105.2A24 24 0 0 1 323.9 72.0Z"/><path fill="#010D3E" stroke="#010D3E" d="M656.0 72.0L694.0 72.0A24 24 0 0 1 718.0 96.0L718.0 340.0A24 24 0 0 1 694.0 364.0L656.0 364.0A24 24 0 0 1 632.0 340.0L632.0 96.0A24 24 0 0 1 656.0 72.0Z"/><path fill="#010D3E" stroke="#010D3E" d="M748.0 340.0L748.0 96.0A24 24 0 0 1 772.0 72.0L824.0 72.0A14 14 0 0 1 835.7 78.3L916.3 200.5A8 8 0 0 0 929.7 200.5L1010.3 78.3A14 14 0 0 1 1022.0 72.0L1074.0 72.0A24 24 0 0 1 1098.0 96.0L1098.0 340.0A24 24 0 0 1 1074.0 364.0L1038.0 364.0A24 24 0 0 1 1014.0 340.0L1014.0 233.8A6 6 0 0 0 1003.0 230.4L949.2 310.9A16 16 0 0 1 935.9 318.0L910.1 318.0A16 16 0 0 1 896.8 310.9L843.0 230.4A6 6 0 0 0 832.0 233.8L832.0 340.0A24 24 0 0 1 808.0 364.0L772.0 364.0A24 24 0 0 1 748.0 340.0Z"/><path fill="#009E91" stroke="#009E91" stroke-width="14" stroke-linejoin="round" d="M1165.4 313.8A155.1 155.1 0 0 1 1382.6 94.3L1362.1 117.2A124.4 124.4 0 0 0 1188.1 293.1Z"/><path fill="#0290FC" stroke="#0290FC" stroke-width="14" stroke-linejoin="round" d="M1405.7 117.7A155.1 155.1 0 0 1 1189.2 336.9L1209.2 313.5A124.4 124.4 0 0 0 1382.6 138.0Z"/><rect fill="#010D3E" stroke="#010D3E" x="1216" y="216" width="37" height="60" rx="6"/><rect fill="#010D3E" stroke="#010D3E" x="1266" y="184" width="37" height="92" rx="6"/><rect fill="#010D3E" stroke="#010D3E" x="1316" y="154" width="37" height="122" rx="6"/></g></svg></div>
+    <div style="display:flex;align-items:center;padding:16px 22px;border-radius:12px;background:#0C1733"><svg height="34" xmlns="http://www.w3.org/2000/svg" viewBox="282 46 1176 338" role="img" aria-label="VIMO"><title>VIMO</title><g stroke-width="0"><path fill="#FFFFFF" stroke="#FFFFFF" d="M323.9 72.0L364.7 72.0A24 24 0 0 1 387.0 87.2L450.1 246.2A8 8 0 0 0 464.9 246.2L528.0 87.2A24 24 0 0 1 550.3 72.0L591.1 72.0A24 24 0 0 1 613.2 105.2L512.6 348.0A26 26 0 0 1 488.6 364.0L426.4 364.0A26 26 0 0 1 402.4 348.0L301.8 105.2A24 24 0 0 1 323.9 72.0Z"/><path fill="#FFFFFF" stroke="#FFFFFF" d="M656.0 72.0L694.0 72.0A24 24 0 0 1 718.0 96.0L718.0 340.0A24 24 0 0 1 694.0 364.0L656.0 364.0A24 24 0 0 1 632.0 340.0L632.0 96.0A24 24 0 0 1 656.0 72.0Z"/><path fill="#FFFFFF" stroke="#FFFFFF" d="M748.0 340.0L748.0 96.0A24 24 0 0 1 772.0 72.0L824.0 72.0A14 14 0 0 1 835.7 78.3L916.3 200.5A8 8 0 0 0 929.7 200.5L1010.3 78.3A14 14 0 0 1 1022.0 72.0L1074.0 72.0A24 24 0 0 1 1098.0 96.0L1098.0 340.0A24 24 0 0 1 1074.0 364.0L1038.0 364.0A24 24 0 0 1 1014.0 340.0L1014.0 233.8A6 6 0 0 0 1003.0 230.4L949.2 310.9A16 16 0 0 1 935.9 318.0L910.1 318.0A16 16 0 0 1 896.8 310.9L843.0 230.4A6 6 0 0 0 832.0 233.8L832.0 340.0A24 24 0 0 1 808.0 364.0L772.0 364.0A24 24 0 0 1 748.0 340.0Z"/><path fill="#0DF4DF" stroke="#0DF4DF" stroke-width="14" stroke-linejoin="round" d="M1165.4 313.8A155.1 155.1 0 0 1 1382.6 94.3L1362.1 117.2A124.4 124.4 0 0 0 1188.1 293.1Z"/><path fill="#0290FC" stroke="#0290FC" stroke-width="14" stroke-linejoin="round" d="M1405.7 117.7A155.1 155.1 0 0 1 1189.2 336.9L1209.2 313.5A124.4 124.4 0 0 0 1382.6 138.0Z"/><rect fill="#FFFFFF" stroke="#FFFFFF" x="1216" y="216" width="37" height="60" rx="6"/><rect fill="#FFFFFF" stroke="#FFFFFF" x="1266" y="184" width="37" height="92" rx="6"/><rect fill="#FFFFFF" stroke="#FFFFFF" x="1316" y="154" width="37" height="122" rx="6"/></g></svg></div>
+    <div style="display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:14px;background:#FFFFFF;border:1px solid #D5DDEA"><svg height="30" xmlns="http://www.w3.org/2000/svg" viewBox="1117.5 47.5 334 334" role="img" aria-label="VIMO"><title>VIMO</title><g stroke-width="0"><path fill="#009E91" stroke="#009E91" stroke-width="14" stroke-linejoin="round" d="M1165.4 313.8A155.1 155.1 0 0 1 1382.6 94.3L1362.1 117.2A124.4 124.4 0 0 0 1188.1 293.1Z"/><path fill="#0290FC" stroke="#0290FC" stroke-width="14" stroke-linejoin="round" d="M1405.7 117.7A155.1 155.1 0 0 1 1189.2 336.9L1209.2 313.5A124.4 124.4 0 0 0 1382.6 138.0Z"/><rect fill="#010D3E" stroke="#010D3E" x="1216" y="216" width="37" height="60" rx="6"/><rect fill="#010D3E" stroke="#010D3E" x="1266" y="184" width="37" height="92" rx="6"/><rect fill="#010D3E" stroke="#010D3E" x="1316" y="154" width="37" height="122" rx="6"/></g></svg></div>
+    <svg height="64" xmlns="http://www.w3.org/2000/svg" viewBox="1069 -1 431 431" role="img" aria-label="VIMO"><title>VIMO</title><rect x="1074.4" y="4.4" width="420.2" height="420.2" rx="72.2" fill="#010D3E" stroke="#0DF4DF" stroke-width="10.8"/><g stroke-width="0"><path fill="#0DF4DF" stroke="#0DF4DF" stroke-width="14" stroke-linejoin="round" d="M1165.4 313.8A155.1 155.1 0 0 1 1382.6 94.3L1362.1 117.2A124.4 124.4 0 0 0 1188.1 293.1Z"/><path fill="#0290FC" stroke="#0290FC" stroke-width="14" stroke-linejoin="round" d="M1405.7 117.7A155.1 155.1 0 0 1 1189.2 336.9L1209.2 313.5A124.4 124.4 0 0 0 1382.6 138.0Z"/><rect fill="#FFFFFF" stroke="#FFFFFF" x="1216" y="216" width="37" height="60" rx="6"/><rect fill="#FFFFFF" stroke="#FFFFFF" x="1266" y="184" width="37" height="92" rx="6"/><rect fill="#FFFFFF" stroke="#FFFFFF" x="1316" y="154" width="37" height="122" rx="6"/></g></svg>
+  </div>
+  <p>Logotipo de VIMO; los archivos están en <code>/vimo/img/</code> (nombres <code>vimo-*</code>) y se generan con <code>logo-vimo/generar-logo.py</code>. Colores del logo: azul marino <code>#0C1E3F</code>, azul <code>#0073FF</code> y cian <code>#00C6FF</code> (tokens <code>--vm-logo-*</code>); no cambian con el tema.</p>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th scope="col">Archivo</th><th scope="col">Para qué</th></tr></thead>
+    <tbody>
+      <tr><td><code>vimo-logotipo-claro.svg</code> (y <code>.png</code>)</td><td>Versión principal, para fondos claros</td></tr>
+      <tr><td><code>vimo-logotipo-oscuro.svg</code> (y <code>.png</code>)</td><td>Menú lateral, login, fondos oscuros</td></tr>
+      <tr><td><code>vimo-logotipo-mono-blanco.svg</code> / <code>-mono-marino.svg</code></td><td>Fondos con foto o color donde los colores no se leen</td></tr>
+      <tr><td><code>vimo-marca.svg</code> (y <code>.png</code>)</td><td>Solo el símbolo, para fondos claros: pantalla de carga y documentos. Para fondos oscuros, <code>vimo-marca-oscuro.svg</code></td></tr>
+      <tr><td><code>vimo-icono-oscuro.svg</code></td><td>El símbolo sobre cuadro marino: app de escritorio y celular, favicon SVG y manifiesto</td></tr>
+      <tr><td><code>vimo-favicon.ico</code>, <code>vimo-icono-180/192/512.png</code></td><td>Pestaña del navegador, iPhone y manifiesto</td></tr>
+    </tbody>
+  </table></div>
+  <p>Tamaño mínimo: el símbolo solo 16 px; el logotipo completo 80 px de ancho. Espacio libre: el alto de la letra I. No se cambian sus colores, no se estira, no lleva sombra.</p>
+</section>
+
+<!-- ================= ACCESIBILIDAD ================= -->
+<section class="doc" id="accesibilidad" aria-labelledby="h-a11y">
+  <h2 id="h-a11y">Accesibilidad</h2>
+  <p class="lead">VIMO cumple WCAG 2.2 nivel AA. Una pantalla que no cumple estas reglas no se publica.</p>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th scope="col">Tema</th><th scope="col">Regla</th></tr></thead>
+    <tbody>
+      <tr><td>Contraste</td><td>Texto normal 4.5:1; texto de 24 px o más, casillas e interruptores 3:1. Los campos llevan borde fino en Oficina, pero siempre tienen etiqueta visible, se oscurecen al pasar el mouse y en Modo planta usan el borde de 3:1</td></tr>
+      <tr><td>Color</td><td>Nunca es la única señal</td></tr>
+      <tr><td>Teclado</td><td>Todo se usa sin mouse; Esc cierra capas; Enter y Espacio activan</td></tr>
+      <tr><td>Foco</td><td>Contorno de 2 px con <code>:focus-visible</code>; nunca <code>outline: none</code> sin reemplazo</td></tr>
+      <tr><td>Elementos reales</td><td><code>&lt;button&gt;</code>, <code>&lt;a href&gt;</code>, <code>&lt;input&gt;</code> con <code>&lt;label&gt;</code>; nunca <code>onclick</code> en un <code>&lt;div&gt;</code></td></tr>
+      <tr><td>Formularios</td><td>Etiqueta visible; error con <code>aria-describedby</code>; foco al primer error</td></tr>
+      <tr><td>Capas</td><td>Modales atrapan el foco, Esc cierra y el foco regresa al botón</td></tr>
+      <tr><td>Avisos</td><td>Toasts con <code>role="status"</code>; errores críticos con <code>role="alert"</code></td></tr>
+      <tr><td>Tablas</td><td>Encabezados con <code>scope</code>; acciones con el registro en su nombre (“Editar OV-0151”)</td></tr>
+      <tr><td>Tamaño</td><td>Áreas táctiles de 24 px en Oficina y 44 px en Planta</td></tr>
+      <tr><td>Movimiento</td><td>Se respeta “reducir movimiento”</td></tr>
+      <tr><td>Idioma</td><td><code>&lt;html lang="es"&gt;</code>, <code>"en"</code> o <code>"ja"</code> según el usuario</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================= REDACCIÓN ================= -->
+<section class="doc" id="redaccion" aria-labelledby="h-red">
+  <h2 id="h-red">Redacción de la interfaz</h2>
+  <p class="lead">VIMO habla claro, breve y de tú. El texto dice qué pasa y qué se puede hacer, sin tecnicismos.</p>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th scope="col">Elemento</th><th scope="col">Sí</th><th scope="col">No</th></tr></thead>
+    <tbody>
+      <tr><td>Botones</td><td>Guardar orden · Enviar a aprobación</td><td>OK · Aceptar · Submit</td></tr>
+      <tr><td>Confirmaciones</td><td>¿Eliminar la orden OV-0151? → Eliminar orden</td><td>¿Está seguro? → Sí / No</td></tr>
+      <tr><td>Errores</td><td>Escribe un RFC de 12 o 13 caracteres</td><td>Error 400 · Dato inválido</td></tr>
+      <tr><td>Estado vacío</td><td>Aún no hay órdenes. Crea la primera</td><td>No hay datos</td></tr>
+      <tr><td>Éxito</td><td>Orden enviada a aprobación</td><td>¡La operación se realizó exitosamente!</td></tr>
+      <tr><td>Etiquetas</td><td>Fecha de entrega</td><td>FECHA DE ENTREGA:</td></tr>
+      <tr><td>Opcionales</td><td>Comentarios (opcional)</td><td>Un asterisco en cada campo</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Formatos (es-MX)</h3>
+  <p>Fecha en tablas: 28/10/2026. Fecha en texto: 28 oct 2026. Hora en 24 horas: 16:42. Moneda: $126,938.80 con MXN en el encabezado de la columna. Números: 1,284 y 12.5 %. En inglés y japonés se adaptan solos.</p>
+  <h3>Textos traducibles</h3>
+  <ul>
+    <li>No se arman frases pegando pedazos; se usa una frase completa con variable.</li>
+    <li>Se deja espacio para que el texto crezca alrededor de 30 % al traducirse.</li>
+    <li>Ningún texto va dentro de una imagen.</li>
+  </ul>
+</section>
+
+<!-- ================= MARCO ================= -->
+<section class="doc" id="marco" aria-labelledby="h-marco">
+  <h2 id="h-marco">Marco de la aplicación</h2>
+  <p class="lead">El marco es idéntico en el Home y en todos los sistemas: menú lateral azul marino, barra superior blanca y área de trabajo. Lo que cambia es el contenido del menú.</p>
+  <div class="demo">
+    <div class="mini" aria-hidden="true">
+      <div class="mini-nav"><i style="width:70%;background:#3EA1FF;height:12px;margin-bottom:6px"></i><i class="on"></i><i></i><i class="lbl"></i><i></i><i></i><i></i><i></i></div>
+      <div class="mini-top"><b>Desviaciones</b> Calidad · VIMO <span style="margin-left:auto">Buscar · Modo planta · KG</span></div>
+      <div class="mini-main"><i class="wide"></i><i></i><i></i><i></i></div>
+    </div>
+  </div>
+  <h3>Dónde va cada nombre</h3>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th scope="col">Nivel</th><th scope="col">Dónde aparece</th><th scope="col">Ejemplo</th></tr></thead>
+    <tbody>
+      <tr><td>Plataforma</td><td>Logotipo arriba del menú; siempre regresa al Home</td><td>VIMO</td></tr>
+      <tr><td>Departamento</td><td>En el Home, opción del menú. En un sistema, subtítulo de la barra superior con su color</td><td>Calidad</td></tr>
+      <tr><td>Sistema</td><td>Barra superior, el texto más grande; fijo, no es desplegable</td><td>Desviaciones</td></tr>
+      <tr><td>Pantalla</td><td>Título de la página con migas de pan</td><td>Calidad › Desviaciones › Nueva desviación</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Menú lateral</h3>
+  <p>En el Home tiene dos grupos: General (Inicio, Comunicados) y Departamentos, cada uno con ícono en el color del departamento (<code>style="--dc:…"</code> en la opción) y contador de pendientes que desaparece en cero. Dentro de un sistema muestra sus módulos; sin <code>--dc</code> el ícono va en gris tenue (<code>--vm-nav-text-muted</code>). Para que se lea tranquilo: los títulos de grupo van en mayúsculas chicas y los contadores en un relleno discreto (<code>--vm-nav-cnt</code>). La opción activa lleva un fondo apenas más claro (<code>--vm-nav-active</code>), texto blanco en negrita y <code>aria-current="page"</code>. Solo con íconos, el contador se oculta a la vista (el lector de pantalla lo sigue leyendo y el globito con el nombre lo muestra, por ejemplo «Calidad · 4») y una línea separa los grupos.</p>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th scope="col">Pantalla</th><th scope="col">Comportamiento</th></tr></thead>
+    <tbody>
+      <tr><td>Escritorio</td><td>Expandido o solo íconos, con ☰ o Ctrl + B; se recuerda y nunca se oculta del todo</td></tr>
+      <tr><td>Solo íconos</td><td>Tooltip con el nombre al pasar el mouse o llegar con Tab</td></tr>
+      <tr><td>Tableta</td><td>Solo íconos; al abrirlo se despliega encima y tocar fuera lo cierra</td></tr>
+      <tr><td>Celular</td><td>Barra inferior con 4 opciones + Más (<code>data-vm-bottom</code>), o cajón con <code>data-vm-bottom="off"</code></td></tr>
+    </tbody>
+  </table></div>
+  <h3>Barra superior</h3>
+  <p>Sistema con ícono y color del departamento, búsqueda (Ctrl + K abre la paleta de comandos), Modo planta, tema, notificaciones y menú del usuario: Mi perfil, Idioma (Español · English · 日本語) y Cerrar sesión con confirmación.</p>
+  <pre class="solo"><code>&lt;body class="vm-body"&gt;
+  &lt;aside id="vm-nav" class="vm-nav"&gt;
+    &lt;a class="vm-brand" href="/" data-vm-hub-link&gt;&lt;span class="vm-visually-hidden"&gt;VIMO&lt;/span&gt;&lt;/a&gt;
+    &lt;nav class="vm-nav-list" aria-label="Departamentos"&gt;
+      &lt;div class="vm-nav-lbl"&gt;General&lt;/div&gt;
+      &lt;a class="vm-nav-item" aria-current="page" href="/"&gt;…Inicio&lt;/a&gt;
+      &lt;div class="vm-nav-lbl"&gt;Departamentos&lt;/div&gt;
+      &lt;a class="vm-nav-item" style="--dc:var(--dept-calidad)" href="/calidad"&gt;…Calidad
+        &lt;span class="vm-nav-cnt" aria-label="4 pendientes"&gt;4&lt;/span&gt;&lt;/a&gt;
+    &lt;/nav&gt;
+  &lt;/aside&gt;
+  &lt;div class="vm-shell"&gt;
+    &lt;header class="vm-top"&gt;…&lt;/header&gt;
+    &lt;main class="vm-main"&gt;…tu pantalla…&lt;/main&gt;
+  &lt;/div&gt;
+  &lt;script src="../vimo-ui.js"&gt;&lt;/script&gt;
+&lt;/body&gt;</code></pre>
+  <p>Eventos: <code>vm:lang</code>, <code>vm:theme</code>, <code>vm:planta</code>, <code>vm:profile</code>, <code>vm:signout</code>. Desde JS: <code>VmShell.setNavMode('full' | 'rail')</code>, <code>VmShell.toggleNav()</code>, <code>VmShell.closeNav()</code>; en Blazor, <code>VmShell.refrescar</code> en el primer render del layout.</p>
+</section>
+
+<!-- ================= BOTONES ================= -->
+<section class="doc" id="botones" aria-labelledby="h-btn">
+  <h2 id="h-btn">Botones</h2>
+  <p class="lead">Una sola acción principal por pantalla. Las demás son secundarias o van en un menú ⋮. Los botones de relleno (principal, éxito y peligro) llevan un degradado en diagonal y una sombra de su color; al pasar el mouse suben 1 px y al hacer clic se hunden. En Modo planta son de color sólido y sin movimiento.</p>
+  <div class="demo">
+    <button class="vm-btn vm-btn-primary" type="button">Guardar orden</button>
+    <button class="vm-btn vm-btn-secondary" type="button">Cancelar</button>
+    <button class="vm-btn vm-btn-tonal" type="button">Exportar Excel</button>
+    <button class="vm-btn vm-btn-ghost" type="button">Ver historial</button>
+    <button class="vm-btn vm-btn-success" type="button">Aprobar</button>
+    <button class="vm-btn vm-btn-danger" type="button" data-open-modal>Eliminar</button>
+  </div>
+  <pre><code>&lt;button class="vm-btn vm-btn-primary"&gt;Guardar orden&lt;/button&gt;
+&lt;button class="vm-btn vm-btn-danger" data-vm-confirm="Se eliminará la orden OV-0151"&gt;Eliminar&lt;/button&gt;</code></pre>
+  <h3>Tamaños y estados</h3>
+  <div class="demo">
+    <button class="vm-btn vm-btn-primary vm-btn-sm" type="button">Pequeño</button>
+    <button class="vm-btn vm-btn-primary" type="button">Normal</button>
+    <button class="vm-btn vm-btn-secondary vm-btn-icon vm-tip" type="button" aria-label="Imprimir" data-vm-tip="Imprimir">
+      <i data-lucide="printer" width="18" height="18" aria-hidden="true"></i>
+    </button>
+    <button class="vm-btn vm-btn-primary" type="button" id="loadBtn">Enviar a aprobación</button>
+    <button class="vm-btn vm-btn-primary" type="button" disabled>Deshabilitado</button>
+  </div>
+  <div class="demo">
+    <button class="vm-btn vm-btn-primary vm-btn-lg" type="button"><i data-lucide="check" width="20" height="20" aria-hidden="true"></i>Registrar producción</button>
+    <button class="vm-btn vm-btn-tonal is-success" type="button"><i data-lucide="check" width="18" height="18" aria-hidden="true"></i>Liberar lote</button>
+    <button class="vm-btn vm-btn-tonal is-danger" type="button"><i data-lucide="circle-x" width="18" height="18" aria-hidden="true"></i>Rechazar lote</button>
+  </div>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th scope="col">Variante</th><th scope="col">Clase</th><th scope="col">Cuándo usarla</th></tr></thead>
+    <tbody>
+      <tr><td>Primario</td><td><code>.vm-btn-primary</code></td><td>La acción principal: Guardar, Crear, Enviar</td></tr>
+      <tr><td>Secundario</td><td><code>.vm-btn-secondary</code></td><td>Cancelar, Volver, Exportar</td></tr>
+      <tr><td>Tonal</td><td><code>.vm-btn-tonal</code></td><td>Secundarias con significado de color</td></tr>
+      <tr><td>Tonal de éxito y de peligro</td><td><code>.vm-btn-tonal.is-success</code> · <code>.vm-btn-tonal.is-danger</code></td><td>Decisiones de dos lados que pesan lo mismo (liberar / rechazar un lote); el relleno sólido queda para la acción final</td></tr>
+      <tr><td>Grande</td><td><code>.vm-btn-lg</code></td><td>La acción principal de una pantalla de planta o al final de un formulario largo: 44 px (52 px en Modo planta)</td></tr>
+      <tr><td>Fantasma</td><td><code>.vm-btn-ghost</code></td><td>Terciarias y barras de herramientas</td></tr>
+      <tr><td>Éxito</td><td><code>.vm-btn-success</code></td><td>Aprobar, confirmar, activar</td></tr>
+      <tr><td>Peligro</td><td><code>.vm-btn-danger</code></td><td>Eliminar, rechazar; siempre con confirmación</td></tr>
+    </tbody>
+  </table></div>
+  <p>Cargando: <code>.is-loading</code> muestra un spinner y bloquea otro clic (prueba “Enviar a aprobación”). Deshabilitado solo si se explica por qué. Ya no existe <code>.vm-btn-warning</code>: pausar o revertir es una acción secundaria con confirmación.</p>
+</section>
+
+<!-- ================= FORMULARIOS ================= -->
+<section class="doc" id="formularios" aria-labelledby="h-form">
+  <h2 id="h-form">Formularios</h2>
+  <p class="lead">Etiqueta visible arriba, ayuda debajo y error en su lugar. El foco pinta el borde azul con halo; el error, de rojo con ícono y texto.</p>
+  <div class="demo col">
+    <div class="vm-form-grid">
+      <div class="vm-field">
+        <label for="f1">Cliente</label>
+        <input class="vm-input" id="f1" placeholder="Busca por nombre o RFC">
+        <span class="vm-hint">Escribe al menos 2 letras</span>
+      </div>
+      <div class="vm-field">
+        <label for="f2">RFC</label>
+        <input class="vm-input" id="f2" value="GIA0102" aria-invalid="true" aria-describedby="f2e">
+        <span class="vm-field-error" id="f2e"><i data-lucide="circle-alert" width="14" height="14" stroke-width="2" aria-hidden="true"></i>Escribe un RFC de 12 o 13 caracteres</span>
+      </div>
+      <div class="vm-field">
+        <label for="f3">Lista de precios</label>
+        <input class="vm-input" id="f3" value="Mayoreo 2026" readonly>
+        <span class="vm-hint">Solo lectura</span>
+      </div>
+      <div class="vm-field">
+        <span class="vm-label" id="qtyl">Cantidad</span>
+        <div class="vm-number" role="group" aria-labelledby="qtyl">
+          <button type="button" aria-label="Restar" data-vm-step="-1"><i data-lucide="minus" width="16" height="16" stroke-width="2" aria-hidden="true"></i></button>
+          <input type="number" value="4" min="0" max="999" aria-labelledby="qtyl" id="qty">
+          <button type="button" aria-label="Sumar" data-vm-step="1"><i data-lucide="plus" width="16" height="16" stroke-width="2" aria-hidden="true"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="vm-field">
+      <label for="f5">Comentarios <span class="vm-optional">(opcional)</span></label>
+      <textarea class="vm-input" id="f5" maxlength="200" placeholder="Agrega instrucciones de entrega"></textarea>
+    </div>
+    <fieldset class="vm-choices">
+      <legend>Prioridad</legend>
+      <label class="vm-choice"><input type="radio" name="prio"><b>Normal</b><small>5 días hábiles</small></label>
+      <label class="vm-choice"><input type="radio" name="prio" checked><b>Alta</b><small>48 horas</small></label>
+      <label class="vm-choice"><input type="radio" name="prio"><b>Urgente</b><small>24 horas</small></label>
+    </fieldset>
+    <label class="vm-switch"><input type="checkbox" checked><span class="trk"></span>Notificarme cuando se apruebe</label>
+  </div>
+  <pre><code>&lt;div class="vm-field"&gt;
+  &lt;label for="rfc"&gt;RFC&lt;/label&gt;
+  &lt;input class="vm-input" id="rfc" aria-invalid="true" aria-describedby="rfc-e"&gt;
+  &lt;span class="vm-field-error" id="rfc-e"&gt;Escribe un RFC de 12 o 13 caracteres&lt;/span&gt;
+&lt;/div&gt;</code></pre>
+
+  <h3>Más tipos de campo</h3>
+  <div class="demo col">
+    <p class="vm-subhead">Selección</p>
+    <div class="vm-form-grid">
+      <div class="vm-field">
+        <label for="s1">Turno</label>
+        <span class="vm-select-wrap">
+          <select class="vm-select" id="s1"><option>Matutino</option><option>Vespertino</option><option>Nocturno</option></select>
+          <i data-lucide="chevron-down" width="16" height="16" stroke-width="2" aria-hidden="true"></i>
+        </span>
+        <span class="vm-hint">Select nativo: 7 opciones o menos</span>
+      </div>
+      <div class="vm-field">
+        <label for="s2">Proveedor</label>
+        <select id="s2" data-vm-select placeholder="Busca por nombre o RFC">
+          <option value="">Busca por nombre o RFC</option>
+          <option value="1" data-sub="ACE010203AB1">Aceros del Bajío</option>
+          <option value="2" data-sub="EMQ990811KL2">Empaques Querétaro</option>
+          <option value="3" data-sub="TIN120415MN3">Tornillería Industrial del Norte</option>
+          <option value="4" data-sub="LCE050909PQ4">Logística Express del Centro</option>
+          <option value="5" data-sub="QIN180301RS5">Químicos Industriales</option>
+          <option value="6" data-sub="REO070707TU6">Refaccionaria Ortiz</option>
+        </select>
+        <span class="vm-hint">Select con búsqueda (Tom Select)</span>
+      </div>
+      <div class="vm-field">
+        <label for="s3">Plantas</label>
+        <select id="s3" data-vm-select multiple placeholder="Elige una o varias">
+          <option value="n" selected>Planta Norte</option><option value="s" selected>Planta Sur</option><option value="c">Planta Centro</option><option value="o">Planta Oriente</option>
+        </select>
+        <span class="vm-hint">Selección múltiple con chips</span>
+      </div>
+      <div class="vm-field">
+        <label for="s4">Etiquetas</label>
+        <input id="s4" data-vm-select="tags" value="urgente,cliente nuevo">
+        <span class="vm-hint">Escribe y presiona Enter para crear una</span>
+      </div>
+    </div>
+
+    <p class="vm-subhead">Fechas y horas</p>
+    <div class="vm-form-grid">
+      <div class="vm-field">
+        <label for="d1">Fecha de entrega</label>
+        <div class="vm-input-group vm-date" data-vm-datepicker>
+          <input type="text" id="d1" value="05/11/2026" placeholder="dd/mm/aaaa" inputmode="numeric" autocomplete="off" aria-describedby="d1h">
+          <button type="button" class="vm-input-btn" aria-label="Abrir calendario" aria-haspopup="dialog" aria-expanded="false"><i data-lucide="calendar" width="18" height="18" aria-hidden="true"></i></button>
+          <input type="hidden" name="FechaEntrega" value="2026-11-05">
+        </div>
+        <span class="vm-hint" id="d1h">Escribe la fecha o elígela en el calendario</span>
+      </div>
+      <div class="vm-field">
+        <label for="d2">Hora de inicio</label>
+        <div class="vm-input-group vm-picker"><input type="time" id="d2" value="07:00"><button type="button" class="vm-input-btn" data-picker="d2" aria-label="Elegir hora"><i data-lucide="clock" width="18" height="18" aria-hidden="true"></i></button></div>
+      </div>
+      <div class="vm-field">
+        <label for="d3">Fecha y hora del paro</label>
+        <div class="vm-input-group vm-picker"><input type="datetime-local" id="d3" value="2026-10-28T09:30"><button type="button" class="vm-input-btn" data-picker="d3" aria-label="Elegir fecha y hora"><i data-lucide="calendar-clock" width="18" height="18" aria-hidden="true"></i></button></div>
+      </div>
+      <div class="vm-field">
+        <label for="d4">Semana</label>
+        <div class="vm-input-group vm-picker"><input type="week" id="d4" value="2026-W44"><button type="button" class="vm-input-btn" data-picker="d4" aria-label="Elegir semana"><i data-lucide="calendar-range" width="18" height="18" aria-hidden="true"></i></button></div>
+      </div>
+    </div>
+    <div class="cal-row">
+      <div>
+        <span class="vm-label" style="display:block;margin-bottom:6px">Calendario en línea</span>
+        <div class="vm-cal" id="calInline"></div>
+        <div class="cal-out" id="calOut" aria-live="polite">Auditorías programadas: 28 oct, 3 nov y 12 nov.</div>
+      </div>
+      <div style="flex:1 1 240px;max-width:44ch">
+        <p class="vm-hint" style="margin:24px 0 8px">El calendario es el mismo en el selector de fecha y en línea. Se maneja con el teclado: flechas para moverse entre días, Re Pág y Av Pág para cambiar de mes, Inicio y Fin para la semana, Enter para elegir y Esc para cerrar.</p>
+        <p class="vm-hint" style="margin:0">Hoy lleva fondo gris claro; el día elegido, fondo azul; los días con eventos, un punto. Sin bordes en los días.</p>
+      </div>
+    </div>
+
+    <p class="vm-subhead">Texto con formato</p>
+    <div class="vm-form-grid" data-vm-validate>
+      <div class="vm-field">
+        <label for="t1">Correo</label>
+        <input class="vm-input" type="email" id="t1" placeholder="nombre@empresa.com" autocomplete="email" aria-describedby="t1e">
+        <span class="vm-field-error" id="t1e" hidden><i data-lucide="circle-alert" width="14" height="14" stroke-width="2" aria-hidden="true"></i>Escribe un correo como nombre@empresa.com</span>
+      </div>
+      <div class="vm-field">
+        <label for="t2">Teléfono</label>
+        <div class="vm-input-group"><span class="vm-addon">+52</span><input type="tel" id="t2" placeholder="442 123 4567" inputmode="tel" autocomplete="tel"></div>
+      </div>
+      <div class="vm-field">
+        <label for="t3">Precio unitario</label>
+        <div class="vm-input-group"><span class="vm-addon">$</span><input type="text" id="t3" inputmode="decimal" value="18,450.00" style="text-align:right"><span class="vm-addon">MXN</span></div>
+      </div>
+      <div class="vm-field">
+        <label for="t4">Peso</label>
+        <div class="vm-input-group"><input type="number" id="t4" value="12.5" step="0.1" min="0" style="text-align:right"><span class="vm-addon">kg</span></div>
+      </div>
+      <div class="vm-field">
+        <label for="t5">Buscar en órdenes</label>
+        <div class="vm-input-group">
+          <span class="vm-addon icon"><i data-lucide="search" width="16" height="16" stroke-width="2" aria-hidden="true"></i></span>
+          <input type="search" id="t5" value="arteaga">
+          <button type="button" class="vm-input-btn" data-vm-clear="t5" aria-label="Limpiar búsqueda"><i data-lucide="x" width="16" height="16" stroke-width="2" aria-hidden="true"></i></button>
+        </div>
+      </div>
+      <div class="vm-field">
+        <label for="t6">Contraseña</label>
+        <div class="vm-input-group">
+          <input type="password" id="t6" value="Planta2026" autocomplete="current-password">
+          <button type="button" class="vm-input-btn" data-vm-reveal="t6" aria-label="Mostrar contraseña" aria-pressed="false"><i data-lucide="eye" width="18" height="18" aria-hidden="true"></i></button>
+        </div>
+      </div>
+      <div class="vm-field">
+        <label for="t7">Número de parte</label>
+        <div class="vm-input-group">
+          <input type="text" id="t7" placeholder="MX-4410-A">
+          <button type="button" class="vm-input-btn scan"><i data-lucide="scan-barcode" width="16" height="16" stroke-width="2" aria-hidden="true"></i>Escanear</button>
+        </div>
+      </div>
+      <div class="vm-field">
+        <label for="t8">Avance de la orden</label>
+        <div class="vm-range"><input type="range" id="t8" min="0" max="100" step="5" value="65" aria-describedby="t8o"><output id="t8o" for="t8">65 %</output></div>
+      </div>
+    </div>
+
+    <p class="vm-subhead">Opciones</p>
+    <div class="vm-form-grid">
+      <fieldset class="vm-checks">
+        <legend>Notificar por</legend>
+        <label class="vm-check"><input type="checkbox" checked>Correo</label>
+        <label class="vm-check"><input type="checkbox">Teams</label>
+        <label class="vm-check"><input type="checkbox" checked>Campana de VIMO</label>
+      </fieldset>
+      <fieldset class="vm-checks">
+        <legend>Resultado de la inspección</legend>
+        <label class="vm-check"><input type="radio" name="insp" checked>Aprobado</label>
+        <label class="vm-check"><input type="radio" name="insp">Rechazado</label>
+        <label class="vm-check"><input type="radio" name="insp">Retrabajo</label>
+      </fieldset>
+    </div>
+
+    <p class="vm-subhead">Texto largo y archivos</p>
+    <div class="vm-form-grid">
+      <div class="vm-field">
+        <label for="l1">Descripción de la desviación</label>
+        <textarea class="vm-input" id="l1" maxlength="280" placeholder="Qué pasó, dónde y cuándo"></textarea>
+        <div class="vm-form-foot"><span>Sé específico: pieza, lote y estación</span><span class="vm-form-count" data-vm-count="l1" aria-live="polite"></span></div>
+      </div>
+      <div class="vm-field">
+        <span class="vm-label" id="dzl">Evidencia</span>
+        <label class="vm-dropzone" id="dz" data-vm-max-mb="10">
+          <i data-lucide="upload" width="28" height="28" style="color:var(--vm-action)" aria-hidden="true"></i>
+          <span><b>Elige archivos</b> o arrástralos aquí</span>
+          <small class="vm-hint">PDF, JPG o PNG · máximo 10 MB cada uno</small>
+          <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" aria-labelledby="dzl">
+        </label>
+        <ul class="vm-file-list" id="dzList"></ul>
+      </div>
+    </div>
+  </div>
+  <pre><code>&lt;!-- Con prefijo y sufijo --&gt;
+&lt;div class="vm-input-group"&gt;&lt;span class="vm-addon"&gt;$&lt;/span&gt;&lt;input id="precio" inputmode="decimal"&gt;&lt;span class="vm-addon"&gt;MXN&lt;/span&gt;&lt;/div&gt;
+
+&lt;!-- Select con búsqueda, múltiple o etiquetas (Tom Select) --&gt;
+&lt;select data-vm-select&gt;…&lt;/select&gt;
+&lt;select data-vm-select multiple&gt;…&lt;/select&gt;
+&lt;input data-vm-select="tags"&gt;
+
+&lt;!-- Casilla y opción --&gt;
+&lt;label class="vm-check"&gt;&lt;input type="checkbox"&gt;Correo&lt;/label&gt;
+&lt;label class="vm-check"&gt;&lt;input type="radio" name="r"&gt;Aprobado&lt;/label&gt;</code></pre>
+
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th scope="col">Componente</th><th scope="col">Marcado</th><th scope="col">Cuándo usarlo</th></tr></thead>
+    <tbody>
+      <tr><td>Select con búsqueda</td><td><code>select.vm-select[data-vm-select]</code></td><td>Más de 7 opciones; con <code>data-vm-select-url</code> busca en la API</td></tr>
+      <tr><td>Tarjetas de opción</td><td><code>.vm-choices</code> › <code>.vm-choice</code></td><td>2 a 4 opciones con explicación</td></tr>
+      <tr><td>Interruptor</td><td><code>.vm-switch</code></td><td>Sí/no que se aplica al instante</td></tr>
+      <tr><td>Número con − / +</td><td><code>.vm-number</code></td><td>Cantidades, piezas, lotes</td></tr>
+      <tr><td>Fecha</td><td><code>.vm-date[data-vm-datepicker]</code></td><td>Calendario de VIMO; muestra dd/mm/aaaa y envía aaaa-mm-dd en el campo oculto</td></tr>
+      <tr><td>Contador</td><td><code>data-vm-count</code></td><td>Áreas de texto con límite; ámbar al 90 %, rojo al 100 %</td></tr>
+      <tr><td>Archivos</td><td><code>.vm-dropzone</code></td><td>Elegir o arrastrar; revisa tipo (<code>accept</code>) y tamaño (<code>data-vm-max-mb</code>); cada archivo muestra miniatura, tamaño y estado, con «Ver» (vista previa de imágenes y PDF) y quitar. Con <code>data-vm-upload="/ruta"</code> sube al momento con barra de progreso y queda «Subido»; <code>VmFiles.existing()</code> muestra los que ya estaban guardados.</td></tr>
+      <tr><td>Escáner</td><td><code>[data-vm-scan]</code></td><td>Números de parte y lotes; la cámara en vivo requiere HTTPS</td></tr>
+      <tr><td>Firma</td><td><code>[data-vm-signature]</code></td><td>Firma con dedo, lápiz o mouse</td></tr>
+      <tr><td>Select nativo</td><td><code>.vm-select-wrap</code> › <code>select.vm-select</code></td><td>7 opciones o menos, sin búsqueda</td></tr>
+      <tr><td>Etiquetas</td><td><code>[data-vm-select="tags"]</code></td><td>Valores libres que el usuario crea</td></tr>
+      <tr><td>Prefijo y sufijo</td><td><code>.vm-input-group</code> + <code>.vm-addon</code></td><td>Moneda, unidades, lada telefónica</td></tr>
+      <tr><td>Limpiar ✕</td><td><code>.vm-input-btn[data-vm-clear]</code></td><td>Búsquedas y filtros</td></tr>
+      <tr><td>Ver contraseña</td><td><code>.vm-input-btn[data-vm-reveal]</code></td><td>Campos de contraseña</td></tr>
+      <tr><td>Hora, fecha y hora, semana</td><td><code>.vm-picker</code> con <code>type="time"</code>, <code>datetime-local</code> o <code>week</code></td><td>El ícono de Lucide abre el selector del sistema</td></tr>
+      <tr><td>Correo y teléfono</td><td><code>type="email"</code>, <code>type="tel"</code></td><td>Abre el teclado correcto en celular y valida el formato</td></tr>
+      <tr><td>Deslizador</td><td><code>.vm-range</code> + <code>&lt;output&gt;</code></td><td>Valores aproximados en un rango; nunca para cifras exactas</td></tr>
+      <tr><td>Casillas y opciones</td><td><code>.vm-check</code> dentro de <code>fieldset.vm-checks</code></td><td>Casillas para varias, opciones para una; 5 o menos</td></tr>
+    </tbody>
+  </table></div>
+  <p>Validación en MVC: <code>&lt;form data-vm-validate&gt;</code> con atributos nativos; valida al salir del campo y lleva el foco al primer error. En Blazor: <code>EditForm</code> + <code>DataAnnotationsValidator</code>, con estilos para <code>.modified.invalid</code>. Desde JS: <code>VmValidate.form('#miForm')</code>.</p>
+
+  <h3 id="h-rango">Rango de fechas</h3>
+  <p>Para filtrar o reportar un periodo: dos fechas nativas («Del» y «Al») y periodos rápidos. «Al» no puede ser antes de «Del»: el selector ya no lo deja elegir y, si se escribe a mano, aparece el aviso. El periodo rápido que coincide con las fechas queda marcado. Cada cambio avisa con el evento <code>vm:daterange</code> (<code>{ from, to, valid }</code>).</p>
+  <div class="demo col">
+    <fieldset class="vm-daterange" data-vm-daterange id="drDemo">
+      <legend class="vm-label">Periodo del reporte</legend>
+      <div class="vm-daterange-fields">
+        <div class="vm-field"><label for="drFrom">Del</label><div class="vm-input-group vm-picker"><input type="date" id="drFrom" data-vm-from value="2026-11-01"><button type="button" class="vm-input-btn" data-picker="drFrom" aria-label="Elegir fecha inicial"><i data-lucide="calendar" width="18" height="18" aria-hidden="true"></i></button></div></div>
+        <span class="vm-daterange-sep" aria-hidden="true">–</span>
+        <div class="vm-field"><label for="drTo">Al</label><div class="vm-input-group vm-picker"><input type="date" id="drTo" data-vm-to value="2026-11-08"><button type="button" class="vm-input-btn" data-picker="drTo" aria-label="Elegir fecha final"><i data-lucide="calendar" width="18" height="18" aria-hidden="true"></i></button></div></div>
+      </div>
+      <div class="vm-daterange-presets" role="group" aria-label="Periodos rápidos">
+        <button type="button" data-vm-preset="today" aria-pressed="false">Hoy</button>
+        <button type="button" data-vm-preset="7d" aria-pressed="false">Últimos 7 días</button>
+        <button type="button" data-vm-preset="30d" aria-pressed="false">Últimos 30 días</button>
+        <button type="button" data-vm-preset="month" aria-pressed="false">Este mes</button>
+        <button type="button" data-vm-preset="prevMonth" aria-pressed="false">Mes pasado</button>
+      </div>
+    </fieldset>
+  </div>
+  <pre class="solo"><code>&lt;fieldset class="vm-daterange" data-vm-daterange&gt;
+  &lt;legend class="vm-label"&gt;Periodo del reporte&lt;/legend&gt;
+  &lt;div class="vm-daterange-fields"&gt;
+    &lt;div class="vm-field"&gt;&lt;label for="del"&gt;Del&lt;/label&gt;&lt;div class="vm-input-group vm-picker"&gt;&lt;input type="date" id="del" data-vm-from&gt;…&lt;/div&gt;&lt;/div&gt;
+    &lt;span class="vm-daterange-sep" aria-hidden="true"&gt;–&lt;/span&gt;
+    &lt;div class="vm-field"&gt;&lt;label for="al"&gt;Al&lt;/label&gt;&lt;div class="vm-input-group vm-picker"&gt;&lt;input type="date" id="al" data-vm-to&gt;…&lt;/div&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="vm-daterange-presets" role="group" aria-label="Periodos rápidos"&gt;
+    &lt;button data-vm-preset="today"&gt;Hoy&lt;/button&gt; … 7d · 30d · month · prevMonth
+  &lt;/div&gt;
+&lt;/fieldset&gt;
+el.addEventListener('vm:daterange', e =&gt; { /* e.detail = { from:'2026-11-01', to:'2026-11-08', valid:true } */ });</code></pre>
+  <h3 id="h-esum">Resumen de errores</h3>
+  <p>Al enviar un formulario con errores, arriba aparece un resumen con un enlace a cada campo y recibe el foco; cada campo conserva su mensaje. El lector de pantalla anuncia cuántos errores hay y el teclado llega a cada campo desde el resumen (WCAG 3.3.1). Úsalo en formularios de más de 4 campos o con secciones; en uno corto basta el mensaje del campo.</p>
+  <div class="demo col">
+    <form id="esumForm" class="esum-demo" data-vm-validate data-vm-error-summary="esumBox" novalidate style="display:flex;flex-direction:column;gap:16px;max-width:640px;width:100%">
+      <div class="vm-error-summary" id="esumBox" hidden></div>
+      <div class="vm-form-grid">
+        <div class="vm-field"><label for="esName">Nombre del proveedor</label><input class="vm-input" id="esName" required autocomplete="organization"></div>
+        <div class="vm-field"><label for="esRfc">RFC</label><input class="vm-input" id="esRfc" required pattern="[A-Za-zÑñ&amp;]{3,4}[0-9]{6}[A-Za-z0-9]{3}" title="El RFC tiene 12 o 13 caracteres, por ejemplo ACE010203AB1." autocapitalize="characters"></div>
+        <div class="vm-field"><label for="esMail">Correo de facturación</label><input class="vm-input" id="esMail" type="email" required placeholder="facturas@empresa.com"></div>
+        <div class="vm-field"><label for="esDays">Días de crédito</label><input class="vm-input" id="esDays" type="number" min="0" max="120" value="30"></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px"><button class="vm-btn vm-btn-secondary" type="reset">Limpiar</button><button class="vm-btn vm-btn-primary" type="submit">Guardar proveedor</button></div>
+    </form>
+  </div>
+  <pre><code>&lt;form data-vm-validate data-vm-error-summary novalidate&gt;
+  &lt;div class="vm-error-summary" hidden&gt;&lt;/div&gt;   &lt;!-- opcional: si no está, VIMO lo crea al inicio del formulario --&gt;
+  …campos con atributos nativos (required, pattern, type="email")…
+&lt;/form&gt;</code></pre>
+  <ul>
+    <li>Título: «Revisa 1 campo» o «Revisa N campos»; cada enlace dice el nombre del campo y su error.</li>
+    <li>El resumen se actualiza al corregir cada campo y desaparece cuando ya no hay errores.</li>
+    <li>No sustituye al mensaje junto al campo: los dos se muestran.</li>
+  </ul>
+
+  <h3 id="h-keypad">Teclado numérico de planta</h3>
+  <p>Para terminales táctiles donde no hay teclado: números grandes, borrar y siguiente. El campo no pierde el foco al tocar las teclas; «Siguiente» pasa al próximo campo y, en el último, envía el formulario. Con <code>data-vm-keypad-auto</code> aparece solo en Modo planta; el botón con <code>data-vm-keypad-toggle</code> lo muestra u oculta en cualquier modo.</p>
+  <div class="demo">
+    <form id="kpForm" class="kp-demo" novalidate style="display:flex;flex-direction:column;gap:12px;width:300px;max-width:100%">
+      <div class="vm-field"><label for="kpNum">Número de empleado</label><input class="vm-input" id="kpNum" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+      <div class="vm-field"><label for="kpQty">Piezas buenas</label><input class="vm-input" id="kpQty" inputmode="numeric" maxlength="5" autocomplete="off"></div>
+      <button class="vm-btn vm-btn-ghost vm-btn-sm" type="button" data-vm-keypad-toggle="kpPad" aria-expanded="false" style="align-self:flex-start"><i data-lucide="keyboard" width="16" height="16" aria-hidden="true"></i>Teclado en pantalla</button>
+      <div class="vm-keypad" id="kpPad" data-vm-keypad-auto></div>
+    </form>
+  </div>
+  <pre><code>&lt;div class="vm-keypad" id="pad" data-vm-keypad-auto&gt;&lt;/div&gt;       &lt;!-- vacío: VIMO pone 1–9, borrar, 0 y siguiente --&gt;
+&lt;button data-vm-keypad-toggle="pad" aria-expanded="false"&gt;Teclado en pantalla&lt;/button&gt;
+&lt;div class="vm-keypad" data-vm-keypad="idDelCampo"&gt;&lt;/div&gt;            &lt;!-- siempre escribe en ese campo --&gt;</code></pre>
+  <ul>
+    <li>Teclas de 54 px (66 px en Modo planta); «Siguiente» es la única tecla azul.</li>
+    <li>Sin <code>data-vm-keypad</code> escribe en el último campo que tuvo el foco dentro del formulario. Respeta <code>maxlength</code>.</li>
+    <li>En celular no se usa: su propio teclado ya es numérico con <code>inputmode="numeric"</code>.</li>
+  </ul>
+</section>
+
+<!-- ================= FIRMA ================= -->
+<section class="doc" id="firma" aria-labelledby="h-firma">
+  <h2 id="h-firma">Firma en pantalla</h2>
+  <p class="lead">Para entregas de material, recepción de equipo, liberación de calidad y cualquier registro donde una persona confirma con su firma. Se firma con el dedo, un lápiz o el mouse.</p>
+  <div class="demo col">
+    <div class="vm-field" style="max-width:560px">
+      <span class="vm-label" id="sigLbl">Firma de quien recibe</span>
+      <div class="vm-signature" id="sigBox" data-vm-signature data-vm-input="sigData">
+        <canvas id="sigCanvas" aria-labelledby="sigLbl" aria-describedby="sigHint" role="img"></canvas>
+        <span class="vm-signature-line" aria-hidden="true"><i data-lucide="x" width="14" height="14" stroke-width="2" aria-hidden="true"></i></span>
+        <span class="vm-signature-ph" aria-hidden="true">Firma aquí</span>
+        <div class="vm-signature-tools">
+          <button class="vm-btn vm-btn-ghost vm-btn-icon vm-btn-sm vm-tip" type="button" id="sigUndo" data-vm-sig="undo" aria-label="Deshacer último trazo" data-vm-tip="Deshacer"><i data-lucide="undo-2" width="16" height="16" aria-hidden="true"></i></button>
+          <button class="vm-btn vm-btn-ghost vm-btn-icon vm-btn-sm vm-tip" type="button" id="sigClear" data-vm-sig="clear" aria-label="Borrar firma" data-vm-tip="Borrar"><i data-lucide="eraser" width="16" height="16" aria-hidden="true"></i></button>
+        </div>
+      </div>
+      <div class="vm-form-foot"><span id="sigHint">Karen Gonzalez · No. 2057 · Almacén general</span><span id="sigDate"></span></div>
+      <span class="vm-field-error" id="sigErr" hidden><i data-lucide="circle-alert" width="14" height="14" aria-hidden="true"></i>Falta la firma de quien recibe</span>
+      <input type="hidden" name="FirmaRecibe" id="sigData">
+    </div>
+    <div class="state-row">
+      <button class="vm-btn vm-btn-primary" type="button" id="sigOk"><i data-lucide="pen-line" width="18" height="18" aria-hidden="true"></i>Confirmar firma</button>
+      <span class="vm-sync is-synced" id="sigDone" hidden><i data-lucide="circle-check" width="16" height="16" aria-hidden="true"></i><span></span></span>
+    </div>
+  </div>
+  <pre><code>&lt;div class="vm-signature" data-vm-signature data-vm-input="FirmaRecibe"&gt;&lt;canvas&gt;&lt;/canvas&gt;&lt;/div&gt;
+&lt;input type="hidden" name="FirmaRecibe" id="FirmaRecibe"&gt;     &lt;!-- recibe data:image/png;base64,… --&gt;
+
+if (VmSignature.isEmpty('FirmaRecibe')) { … }                   // validar antes de enviar</code></pre>
+  <ul>
+    <li>Siempre debajo de la firma: nombre, número de empleado y área de quien firma, y la fecha y hora al confirmar.</li>
+    <li>Deshacer quita el último trazo; Borrar limpia todo. Ambos son íconos con nombre accesible.</li>
+    <li>El trazo usa el color del texto, así que se ve bien en tema claro y oscuro; se guarda como imagen PNG con fondo transparente.</li>
+    <li>En Modo planta el área crece para firmar con el dedo o con guantes.</li>
+    <li>Esta firma registra una conformidad; no sustituye a una firma electrónica avanzada (e.firma) cuando un trámite la exige.</li>
+  </ul>
+</section>
+
+<!-- ================= RETRO ================= -->
+<section class="doc" id="retro" aria-labelledby="h-retro">
+  <h2 id="h-retro">Retroalimentación</h2>
+  <p class="lead">Alertas para lo que debe leerse antes de seguir; toasts para confirmar lo que ya pasó; modales solo cuando interrumpir es intencional.</p>
+  <div class="demo col">
+    <div class="vm-alert is-warning">
+      <i data-lucide="triangle-alert" width="20" height="20" aria-hidden="true"></i>
+      <div><b>Requiere aprobación de gerencia</b>Con esta orden el cliente usaría el 88 % de su crédito.</div>
+    </div>
+    <div class="vm-alert is-danger">
+      <i data-lucide="circle-x" width="20" height="20" aria-hidden="true"></i>
+      <div><b>No se pudo guardar</b>Revisa los 2 campos marcados y vuelve a intentarlo.</div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:12px">
+      <button class="vm-btn vm-btn-secondary" type="button" id="toastBtn">Mostrar toast</button>
+      <button class="vm-btn vm-btn-secondary" type="button" data-open-modal>Abrir confirmación</button>
+      <button class="vm-btn vm-btn-ghost vm-tip" type="button" data-vm-tip="Así se ve un tooltip">Pasa el mouse o usa Tab</button>
+    </div>
+  </div>
+  <pre><code>VmToast.success('Orden guardada');
+if (await VmConfirm({ title:'¿Eliminar la orden OV-0151?', message:'No se puede deshacer.', type:'danger' })) { … }</code></pre>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th scope="col">Componente</th><th scope="col">Cuándo</th><th scope="col">Accesibilidad</th></tr></thead>
+    <tbody>
+      <tr><td>Alerta <code>.vm-alert</code></td><td>Aviso que debe leerse antes de seguir</td><td>Ícono + texto; <code>role="alert"</code> solo si aparece de repente</td></tr>
+      <tr><td>Toast <code>VmToast</code></td><td>Confirmar algo que ya pasó, en lugar de <code>alert()</code></td><td><code>role="status"</code>; 5 s, o fijo si trae acción</td></tr>
+      <tr><td>Modal <code>.vm-modal</code></td><td>Tarea corta que interrumpe a propósito</td><td>Atrapa el foco, Esc cierra, regresa el foco</td></tr>
+      <tr><td>Confirmación <code>data-vm-confirm</code></td><td>Antes de algo destructivo</td><td>El botón repite el verbo</td></tr>
+      <tr><td>Tooltip <code>data-vm-tip</code></td><td>Nombre de un botón de solo ícono</td><td>Aparece también con el teclado</td></tr>
+      <tr><td>Notificación <code>.vm-ntf</code></td><td>Avisos de la campana</td><td>Al vaciarse dice “Estás al día”</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================= MODALES ================= -->
+<section class="doc" id="modales" aria-labelledby="h-mod">
+  <h2 id="h-mod">Ventanas modales</h2>
+  <p class="lead">Interrumpen a propósito: úsalas solo cuando el usuario debe terminar o decidir algo antes de seguir. Para consultar un detalle sin perder la lista, usa el panel lateral.</p>
+  <div class="demo">
+    <button class="vm-btn vm-btn-secondary" type="button" data-open-modal><i data-lucide="triangle-alert" width="18" height="18" aria-hidden="true"></i>Confirmación (chica)</button>
+    <button class="vm-btn vm-btn-secondary" type="button" data-vm-modal-open="meetModal"><i data-lucide="calendar-plus" width="18" height="18" aria-hidden="true"></i>Formulario (mediana)</button>
+    <button class="vm-btn vm-btn-secondary" type="button" data-vm-modal-open="previewModal"><i data-lucide="file-text" width="18" height="18" aria-hidden="true"></i>Vista previa (grande)</button>
+    <button class="vm-btn vm-btn-secondary" type="button" data-vm-modal-open="otDrawer"><i data-lucide="panel-right-open" width="18" height="18" aria-hidden="true"></i>Panel lateral</button>
+  </div>
+  <pre><code>&lt;button data-vm-modal-open="nuevaReunion"&gt;Nueva reunión&lt;/button&gt;
+
+&lt;dialog class="vm-modal vm-modal-md" id="nuevaReunion" aria-labelledby="nr-t" data-vm-dirty-check&gt;
+  &lt;header class="vm-modal-head"&gt;&lt;h3 id="nr-t"&gt;Nueva reunión&lt;/h3&gt;
+    &lt;button class="vm-btn vm-btn-ghost vm-btn-icon" data-vm-modal-close aria-label="Cerrar"&gt;&lt;i data-lucide="x"&gt;&lt;/i&gt;&lt;/button&gt;&lt;/header&gt;
+  &lt;div class="vm-modal-body vm-modal-scroll"&gt;…&lt;/div&gt;
+  &lt;footer class="vm-modal-foot"&gt;&lt;button data-vm-modal-close&gt;Cancelar&lt;/button&gt;&lt;button class="vm-btn-primary"&gt;Guardar&lt;/button&gt;&lt;/footer&gt;
+&lt;/dialog&gt;
+
+VmModal.open('nuevaReunion');  VmModal.close('nuevaReunion');</code></pre>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th scope="col">Tipo</th><th scope="col">Clase</th><th scope="col">Ancho</th><th scope="col">Cuándo</th></tr></thead>
+    <tbody>
+      <tr><td>Chica</td><td><code>.vm-modal</code></td><td>440 px</td><td>Confirmar una acción, avisos que exigen respuesta</td></tr>
+      <tr><td>Mediana</td><td><code>.vm-modal-md</code></td><td>600 px</td><td>Formularios cortos: hasta 8 campos</td></tr>
+      <tr><td>Grande</td><td><code>.vm-modal-lg</code></td><td>860 px</td><td>Vistas previas, comparaciones, tablas pequeñas</td></tr>
+      <tr><td>Panel lateral</td><td><code>.vm-drawer</code></td><td>460 px a la derecha</td><td>Ver o editar un registro sin perder la lista de atrás</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Siempre con título, botón de cerrar <code>x</code> arriba a la derecha y acciones abajo: la principal a la derecha, Cancelar a su izquierda.</li>
+    <li>Esc y el clic fuera cierran, salvo en confirmaciones críticas y en la sesión vencida.</li>
+    <li>Si el formulario tiene cambios sin guardar, cerrar pregunta “¿Descartar los cambios?”. Pruébalo escribiendo en el formulario y presionando Esc.</li>
+    <li>El foco entra al primer campo, se queda dentro de la ventana y regresa al botón que la abrió.</li>
+    <li>Nunca una modal encima de otra, salvo la confirmación de descartar.</li>
+    <li>En celular, la mediana y la grande ocupan toda la pantalla con la acción principal a todo lo ancho.</li>
+  </ul>
+</section>
+
+<!-- ================= NAVEGACIÓN ================= -->
+<section class="doc" id="navegacion" aria-labelledby="h-nav">
+  <h2 id="h-nav">Navegación</h2>
+  <p class="lead">Pestañas para vistas, segmentos para filtros cortos y migas de pan siempre. El menú de acciones y el stepper están en <a href="#progreso">su propia sección</a>.</p>
+  <div class="demo col">
+    <ol class="vm-breadcrumb" aria-label="Ruta"><li><a href="#navegacion">Calidad</a></li><li><a href="#navegacion">Desviaciones</a></li><li><span aria-current="page">Nueva desviación</span></li></ol>
+    <div>
+      <div class="vm-tabs" role="tablist" aria-label="Vistas guardadas" id="tabs" data-vm-tabs>
+        <button class="vm-tab" role="tab" aria-selected="true" aria-controls="tp1" id="t1" type="button">Todas <span class="vm-count">18</span></button>
+        <button class="vm-tab" role="tab" aria-selected="false" aria-controls="tp2" id="t2" tabindex="-1" type="button">Por aprobar <span class="vm-count">4</span></button>
+        <button class="vm-tab" role="tab" aria-selected="false" aria-controls="tp3" id="t3" tabindex="-1" type="button">Cerradas</button>
+      </div>
+      <div class="vm-tab-panel" role="tabpanel" id="tp1" aria-labelledby="t1">Todas las desviaciones del mes. Usa las flechas ← → para moverte entre pestañas.</div>
+      <div class="vm-tab-panel" role="tabpanel" id="tp2" aria-labelledby="t2" hidden>Desviaciones que esperan tu aprobación.</div>
+      <div class="vm-tab-panel" role="tabpanel" id="tp3" aria-labelledby="t3" hidden>Desviaciones cerradas en los últimos 90 días.</div>
+    </div>
+    <div class="vm-segment" role="group" aria-label="Periodo" id="seg">
+      <button type="button" aria-pressed="false">Día</button><button type="button" aria-pressed="true">Semana</button><button type="button" aria-pressed="false">Mes</button>
+    </div>
+  </div>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th scope="col">Componente</th><th scope="col">Marcado</th><th scope="col">Notas</th></tr></thead>
+    <tbody>
+      <tr><td>Pestañas</td><td><code>[data-vm-tabs]</code> + <code>.vm-tab</code></td><td><code>role="tablist"</code>, flechas del teclado</td></tr>
+      <tr><td>Segmentos</td><td><code>.vm-segment</code></td><td>2 a 4 filtros de la misma vista</td></tr>
+      <tr><td>Migas de pan</td><td><code>ol.vm-breadcrumb</code></td><td><code>aria-current="page"</code> en la última</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="h-paleta">Paleta de comandos (Ctrl K)</h3>
+  <p>Ctrl + K (⌘ K en Mac) abre una búsqueda única para ir a cualquier pantalla del menú, abrir un sistema o hacer una acción (cambiar el tema, el Modo planta, ocultar el menú). Se mueve con ↑ ↓, Enter abre y Esc cierra y regresa el foco a donde estaba. Toma sola las opciones del menú lateral; cada sistema agrega lo suyo con <code>&lt;script type="application/json" data-vm-palette&gt;</code> o <code>VmPalette.add()</code>. Un botón con <code>data-vm-palette-open</code> también la abre. Con <code>VM_CONFIG.palette = false</code>, Ctrl + K solo pone el cursor en la búsqueda, como antes.</p>
+  <div class="demo col">
+    <div class="vm-palette is-static" aria-hidden="true">
+      <div class="vm-palette-search"><i data-lucide="search" width="18" height="18"></i><input type="text" value="cal" tabindex="-1" readonly aria-label="Ejemplo de búsqueda"><kbd>Esc</kbd></div>
+      <div class="vm-palette-list">
+        <div class="vm-palette-group">Ir a</div>
+        <div class="vm-palette-item" aria-selected="true" style="--dc:var(--vm-chart-5)"><span class="ic"><i data-lucide="circle-check" width="18" height="18"></i></span><span class="tx"><b><mark>Cal</mark>idad</b><small>Departamentos</small></span><kbd>Enter</kbd></div>
+        <div class="vm-palette-group">Sistemas</div>
+        <div class="vm-palette-item" style="--dc:var(--vm-chart-5)"><span class="ic"><i data-lucide="shield-check" width="18" height="18"></i></span><span class="tx"><b>Auditorías de <mark>cal</mark>idad</b><small>Calidad</small></span><kbd>Enter</kbd></div>
+        <div class="vm-palette-group">Acciones</div>
+        <div class="vm-palette-item"><span class="ic"><i data-lucide="calendar" width="18" height="18"></i></span><span class="tx"><b>Ver <mark>cal</mark>endario de la semana</b><small>Agenda</small></span><kbd>Enter</kbd></div>
+      </div>
+      <div class="vm-palette-foot"><span><kbd>↑ ↓</kbd> para moverte</span><span><kbd>Enter</kbd> para abrir</span><span><kbd>Esc</kbd> para cerrar</span></div>
+    </div>
+  </div>
+  <pre class="solo"><code>&lt;script type="application/json" data-vm-palette&gt;
+[ { "label":"Desviaciones", "hint":"Calidad", "icon":"circle-check", "href":"/desviaciones/", "group":"Sistemas" } ]
+&lt;/script&gt;
+VmPalette.add({ label:'Nueva desviación', icon:'plus', group:'Acciones', run: () =&gt; VmModal.open('nueva') });
+document.addEventListener('vm:palette-select', e =&gt; { /* e.detail.item: sin href ni run */ });</code></pre>
+  <h3 id="h-acc">Acordeón</h3>
+  <p>Secciones que se abren y cierran dentro de la misma pantalla: datos de un detalle, filtros avanzados, preguntas frecuentes. Usa <code>&lt;details&gt;</code> y <code>&lt;summary&gt;</code> nativos, así que funciona con teclado y lector de pantalla sin JavaScript. En el grupo con <code>data-vm-accordion="single"</code> solo queda abierta una sección.</p>
+  <div class="demo col">
+    <div class="vm-accordion-group" data-vm-accordion="single" style="max-width:640px;width:100%">
+      <details class="vm-accordion" open><summary>Datos generales <small>· 6 campos</small></summary><div class="vm-accordion-body">Cliente, fecha de entrega, condiciones de pago y moneda de la orden OV-2026-0151.</div></details>
+      <details class="vm-accordion"><summary>Partidas <small>· 3</small></summary><div class="vm-accordion-body">Tres partidas por $18,450.00 MXN antes de impuestos.</div></details>
+      <details class="vm-accordion"><summary>Historial de aprobación</summary><div class="vm-accordion-body">Enviada por Laura Méndez; espera la aprobación de Compras.</div></details>
+    </div>
+  </div>
+  <pre><code>&lt;div class="vm-accordion-group" data-vm-accordion="single"&gt;
+  &lt;details class="vm-accordion" open&gt;
+    &lt;summary&gt;Datos generales &lt;small&gt;· 6 campos&lt;/small&gt;&lt;/summary&gt;
+    &lt;div class="vm-accordion-body"&gt;…&lt;/div&gt;
+  &lt;/details&gt;
+&lt;/div&gt;</code></pre>
+  <ul>
+    <li>El título de cada sección es corto y dice qué hay dentro; el contador opcional va en <code>&lt;small&gt;</code>.</li>
+    <li>No se usa para esconder lo que todos necesitan ver: eso va abierto o en pestañas.</li>
+  </ul>
+</section>
+
+<!-- ================= DATOS ================= -->
+<section class="doc" id="datos" aria-labelledby="h-datos">
+  <h2 id="h-datos">Datos</h2>
+  <p class="lead">Insignias para estados, KPI para un número importante, progreso contra una meta, la tabla de consulta (<code>VmGrid</code>) para listas de registros y la tabla simple para detalles cortos.</p>
+  <div class="demo">
+    <div class="vm-kpi"><span class="vm-kpi-label">Piezas por hora</span><span class="vm-kpi-value">412</span><span class="vm-kpi-delta is-good" style="display:flex;align-items:center;gap:6px"><i data-lucide="trending-up" width="16" height="16" stroke-width="2" aria-hidden="true"></i>3.2 % más que la semana pasada</span></div>
+    <div class="vm-kpi"><span class="vm-kpi-label">Desviaciones abiertas</span><span class="vm-kpi-value">17</span><span class="vm-kpi-delta is-bad" style="display:flex;align-items:center;gap:6px"><i data-lucide="trending-up" width="16" height="16" stroke-width="2" aria-hidden="true"></i>5 más que la semana pasada</span></div>
+    <div class="vm-kpi" style="gap:10px"><span class="vm-kpi-label">Auditorías del año</span>
+      <div class="vm-progress" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" aria-label="Auditorías del año"><span style="width:62%"></span><i class="goal" style="left:75%" aria-hidden="true"></i></div>
+      <span class="vm-hint">62 de 100 · meta 75</span></div>
+  </div>
+  <h3>Tabla de consulta (VmGrid)</h3>
+  <p>Se usa como Excel. Ordena con clic en el título de la columna (ascendente, descendente, sin orden) y filtra con la lista de valores de cada columna, con casillas, buscador y «Seleccionar todo» («Filtro por condición» da contiene, mayor que…). Arrastra sobre las celdas para seleccionarlas (o clic y luego <kbd>Shift</kbd> + flechas): abajo aparecen Suma, Promedio y Recuento, y <kbd>Ctrl</kbd> + <kbd>C</kbd> las copia para pegarlas en Excel. Exporta a Excel (.xlsx, con los filtros y el orden, importes como número, encabezado fijo y autofiltro) o a CSV. Solo dibuja las filas visibles, así que maneja miles de registros sin trabarse. Con <code>cells: false</code> se apaga la selección de celdas (tableros que se vuelven a dibujar solos).</p>
+  <p><b>Acomodarla a su gusto:</b> el botón <b>Columnas</b> muestra u oculta columnas y tiene «Restablecer vista»; un encabezado se mueve arrastrándolo (mantén presionado un momento); doble clic en el borde derecho de un encabezado ajusta el ancho a su contenido; <kbd>Shift</kbd> + clic en otro título ordena por varias columnas (el número junto a la flecha dice el nivel). Si la tabla tiene nombre propio (<code>viewKey</code> o un <code>id</code> escrito a mano), cada persona la encuentra como la dejó: columnas, anchos, orden y filas por página se guardan en su navegador. La columna fija de la izquierda (el folio) no se oculta ni se mueve.</p>
+  <div class="vm-filterbar" id="gridFilters" aria-label="Filtros activos" role="group">
+    <div class="vm-chips" id="chips"></div>
+    <button class="vm-btn vm-btn-secondary vm-btn-sm" type="button" id="addFilter" aria-haspopup="menu" aria-expanded="false"><i data-lucide="list-filter" width="16" height="16" stroke-width="2" aria-hidden="true"></i>Agregar filtro</button>
+    <button class="vm-btn vm-btn-ghost vm-btn-sm" type="button" id="clearFilters" hidden>Limpiar filtros</button>
+    <span class="vm-filter-count" id="filterCount" aria-live="polite"></span>
+  </div>
+  <div id="gridOrdenes" aria-label="Órdenes de venta"></div>
+  <div class="grid-fallback" id="gridFallback" hidden>No se pudo cargar ApexGrid. Revisa la conexión o la ruta de la librería.</div>
+  <pre class="solo"><code>&lt;link rel="stylesheet" href="../lib/tabulator/6.7.1/tabulator.min.css"&gt;   &lt;!-- antes de vimo-template.css --&gt;
+&lt;script src="../lib/tabulator/6.7.1/tabulator.min.js"&gt;&lt;/script&gt;
+&lt;script src="../vimo-grid.js"&gt;&lt;/script&gt;
+
+&lt;div id="gridOrdenes" aria-label="Órdenes de venta"&gt;&lt;/div&gt;
+&lt;script&gt;
+const grid = VmGrid.create('#gridOrdenes', {
+  data: filas, labelKey: 'folio', pageSize: 10, pageSizes: [10, 25, 50], selection: true, fileName: 'ordenes',
+  columns: [
+    { key:'folio',   headerText:'Folio',   pinned:'start', width:'140px' },   // width: ancho preferido
+    { key:'cliente', headerText:'Cliente', width:'220px' },
+    { key:'estado',  headerText:'Estado',  type:'status' },                    // insignia de estado VIMO
+    { key:'total',   headerText:'Total (MXN)', type:'currency' },              // a la derecha, nunca menos de 120 px
+    { key:'id', headerText:'Acciones', pinned:'end', actions: [
+      { icon:'eye',     label:'Ver',      action:'view' },
+      { icon:'pencil',  label:'Editar',   action:'edit' },
+      { icon:'trash-2', label:'Eliminar', action:'delete', variant:'danger', confirm:'¿Eliminar la orden {folio}?' },
+      { icon:'ellipsis-vertical', label:'Más acciones de', menu:[{ label:'Duplicar', icon:'copy', action:'duplicate' }] } ] }
+  ] });
+grid.el.addEventListener('vm:grid-action', e =&gt; { /* e.detail = { action, id, row } */ });
+&lt;/script&gt;</code></pre>
+  <p><b>Filtros como chips:</b> cada filtro activo se ve arriba de la tabla como una píldora con su ✕ para quitarlo. Varios valores del mismo campo se suman (“Estado: Por aprobar” o “Estado: Pagada”); campos distintos se combinan. Junto a los chips va el conteo de resultados y, con dos o más filtros, Limpiar filtros. Si no queda ningún resultado, se muestra el estado vacío con la acción Quitar filtros.</p>
+  <p><b>Acciones por fila:</b> van en una columna fija a la derecha, solo con íconos de Lucide (<code>eye</code>, <code>pencil</code>, <code>trash-2</code>), cada uno con <code>aria-label</code> y tooltip que incluyen el folio (“Eliminar OV-2026-0151”). Cada ícono lleva el color de lo que hace, para reconocerlo de un vistazo: ver en azul, editar en ámbar, aprobar en verde y eliminar en rojo (que siempre pide confirmación); las demás y el menú ⋮ van en gris. <code>variant</code> lo cambia si hace falta. Las tres acciones más usadas van a la vista; las demás (duplicar, imprimir, descargar) van en el menú <code>ellipsis-vertical</code>. La columna no se exporta.</p>
+  <p><b>Encabezado:</b> el título de cada columna es el botón de ordenar; el embudo del filtro siempre está a la vista, en gris suave como en Excel; se oscurece al pasar el mouse y queda en azul mientras el filtro está activo. Las columnas de números alinean a la derecha su título y sus cifras; los títulos largos ocupan dos renglones.</p>
+  <p><b>Anchos:</b> <code>width</code> es el ancho preferido. Las columnas se reparten el espacio y, si falta, se encogen hasta el 70 %; importes, números y estados nunca bajan de 120 px y la columna fija del folio no se encoge. Solo si de verdad no caben aparece el scroll lateral, y una sombra leve marca el borde de las columnas fijas. Con menos de 640 px de ancho solo queda fija la primera columna y las acciones se juntan en un menú ⋮.</p>
+  <p>Los colores, la fuente, la altura de fila (que crece en Modo planta, con filtro y acciones de 44 px) y las esquinas salen de los tokens de VIMO; no hay que estilizar la tabla a mano. Las filas se separan con una línea tenue, sin franjas. La tabla necesita una altura fija para su scroll virtual.</p>
+  <div class="note warn" role="note">
+    <i data-lucide="triangle-alert" width="20" height="20" aria-hidden="true"></i>
+    <span>Esta página de la guía, abierta sola, todavía dibuja la demostración con ApexGrid (licencia dual, de pago si la organización factura 2 M USD o más al año). VIMO no la usa: <code>VmGrid</code> es Tabulator 6.7.1 (MIT) y es la que se ve en la guía publicada en <code>/vimo/guia/</code>.</span>
+  </div>
+
+  <h3 id="h-tabla">Tabla simple</h3>
+  <p>Para detalles cortos que no necesitan buscar, filtrar ni paginar: partidas de un pedido, un resumen. <code>.vm-grid</code> envuelve un <code>&lt;table&gt;</code> normal; las cifras llevan <code>.num</code> y los totales van en <code>&lt;tfoot&gt;</code> (<code>.is-total</code> en el renglón final). Con <code>.is-stack</code> y <code>data-label</code> en cada celda, en celular cada fila se vuelve una tarjeta. Con <code>.is-sticky</code> y una altura máxima, el encabezado se queda arriba al bajar. Si la tabla tiene scroll, <code>vimo-ui.js</code> le da el foco para desplazarla con el teclado.</p>
+  <div class="demo col">
+    <div class="vm-grid is-stack" role="region" aria-labelledby="tSimT"><table>
+      <caption id="tSimT">Partidas de OV-2026-0151</caption>
+      <thead><tr><th scope="col">Código</th><th scope="col">Descripción</th><th scope="col" class="num">Cant.</th><th scope="col" class="num">Importe</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Código">MTR-2210</td><td data-label="Descripción">Motor eléctrico trifásico 5 HP</td><td class="num" data-label="Cant.">4</td><td class="num" data-label="Importe">$73,800.00</td></tr>
+        <tr><td data-label="Código">VAR-0450</td><td data-label="Descripción">Variador de frecuencia 5 HP</td><td class="num" data-label="Cant.">2</td><td class="num" data-label="Importe">$28,400.00</td></tr>
+        <tr><td data-label="Código">CNT-0120</td><td data-label="Descripción">Contactor magnético 32 A</td><td class="num" data-label="Cant.">6</td><td class="num" data-label="Importe">$5,370.00</td></tr>
+      </tbody>
+      <tfoot>
+        <tr><th scope="row" colspan="3">Subtotal</th><td class="num">$107,570.00</td></tr>
+        <tr><th scope="row" colspan="3">IVA 16 %</th><td class="num">$17,211.20</td></tr>
+        <tr class="is-total"><th scope="row" colspan="3">Total</th><td class="num">$124,781.20</td></tr>
+      </tfoot>
+    </table></div>
+  </div>
+  <pre class="solo"><code>&lt;div class="vm-grid is-stack" role="region" aria-labelledby="tPart"&gt;&lt;table&gt;
+  &lt;caption id="tPart"&gt;Partidas de OV-2026-0151&lt;/caption&gt;
+  &lt;thead&gt;&lt;tr&gt;&lt;th scope="col"&gt;Código&lt;/th&gt;…&lt;th scope="col" class="num"&gt;Importe&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+  &lt;tbody&gt;&lt;tr&gt;&lt;td data-label="Código"&gt;MTR-2210&lt;/td&gt;…&lt;td class="num" data-label="Importe"&gt;$73,800.00&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;
+  &lt;tfoot&gt;&lt;tr class="is-total"&gt;&lt;th scope="row" colspan="3"&gt;Total&lt;/th&gt;&lt;td class="num"&gt;$124,781.20&lt;/td&gt;&lt;/tr&gt;&lt;/tfoot&gt;
+&lt;/table&gt;&lt;/div&gt;</code></pre>
+  <h3 id="h-card">Tarjeta</h3>
+  <p>Agrupa información de una misma cosa: una orden, un sistema, un resumen. Sin borde, se separa del fondo con <code>--vm-shadow-card</code>. Encabezado, cuerpo y pie son opcionales. Con <code>.is-interactive</code> toda la tarjeta abre su enlace principal (<code>.vm-card-link</code>) y se eleva al pasar el mouse; <code>.is-flat</code> es para tarjetas dentro de otra tarjeta. Dentro de <code>.vm-main</code>, las tarjetas y los KPI entran con una animación corta, una tras otra; <code>.is-static</code> las deja quietas (para tableros que se vuelven a dibujar solos). En Modo planta y con «reducir movimiento» no se animan.</p>
+  <div class="demo" style="align-items:flex-start">
+    <article class="vm-card" style="width:340px;max-width:100%">
+      <div class="vm-card-head"><div><h4>OV-2026-0151</h4><p>Grupo Industrial Arteaga</p></div><div class="vm-card-actions"><button class="vm-btn vm-btn-ghost vm-btn-icon vm-btn-sm" type="button" aria-label="Más acciones de OV-2026-0151"><i data-lucide="ellipsis-vertical" width="16" height="16" aria-hidden="true"></i></button></div></div>
+      <div class="vm-card-body"><span class="vm-badge is-warning">Por aprobar</span><p style="margin:10px 0 0;color:var(--vm-text-2)">3 partidas · $18,450.00 MXN · entrega el 14 de noviembre</p></div>
+      <div class="vm-card-foot"><button class="vm-btn vm-btn-secondary vm-btn-sm" type="button">Rechazar</button><button class="vm-btn vm-btn-primary vm-btn-sm" type="button">Aprobar</button></div>
+    </article>
+    <article class="vm-card is-interactive" style="width:260px;max-width:100%">
+      <div class="vm-card-body" style="display:flex;flex-direction:column;gap:8px"><span style="display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--vm-mist);color:var(--vm-action)" aria-hidden="true"><i data-lucide="shield-check" width="20" height="20"></i></span><a class="vm-card-link" href="#datos"><b>Desviaciones</b></a><span style="font-size:13px;color:var(--vm-text-muted)">Calidad · 4 pendientes</span></div>
+    </article>
+    <div class="vm-card is-flat" style="width:220px;max-width:100%"><div class="vm-card-body"><b>Dentro de otra tarjeta</b><p style="margin:4px 0 0;font-size:13px;color:var(--vm-text-muted)">Sin sombra, con borde tenue.</p></div></div>
+  </div>
+  <pre><code>&lt;article class="vm-card"&gt;
+  &lt;div class="vm-card-head"&gt;&lt;h3&gt;Título&lt;/h3&gt;&lt;div class="vm-card-actions"&gt;…&lt;/div&gt;&lt;/div&gt;
+  &lt;div class="vm-card-body"&gt;…&lt;/div&gt;
+  &lt;div class="vm-card-foot"&gt;…botones…&lt;/div&gt;
+&lt;/article&gt;
+&lt;article class="vm-card is-interactive"&gt;&lt;div class="vm-card-body"&gt;&lt;a class="vm-card-link" href="…"&gt;Nombre&lt;/a&gt;…&lt;/div&gt;&lt;/article&gt;</code></pre>
+  <ul>
+    <li>Una tarjeta interactiva tiene un solo enlace principal; sus otros botones siguen funcionando por encima.</li>
+    <li>El título de la tarjeta usa el nivel que le toca en la página (h2, h3 o h4); el estilo es el mismo.</li>
+  </ul>
+</section>
+
+<!-- ================= GRÁFICAS ================= -->
+<section class="doc" id="graficas" aria-labelledby="h-graf">
+  <h2 id="h-graf">Gráficas</h2>
+  <p class="lead">Todas las gráficas usan ApexCharts 4.7.0 con el tema de VIMO. Cada una se dibuja con animación cuando aparece en pantalla y cambia sola con el tema oscuro y el Modo planta. Las de barras y columnas llevan un degradado hacia la punta, como las barras de progreso. Los datos de esta sección son de ejemplo.</p>
+
+  <div class="vm-chart-grid">
+    <figure class="vm-chart-card is-wide" style="margin:0">
+      <h4 class="vm-chart-title">Piezas por hora por línea</h4>
+      <p class="vm-chart-sub">Semanas 37 a 44 de 2026 · tendencia en el tiempo → <code>line</code></p>
+      <div id="chLine" role="img" aria-label="Gráfica de líneas: piezas por hora de la Línea 1 y la Línea 2 entre las semanas 37 y 44; ambas suben, la Línea 1 de 386 a 412."></div>
+    </figure>
+    <figure class="vm-chart-card" style="margin:0">
+      <h4 class="vm-chart-title">Desviaciones abiertas por departamento</h4>
+      <p class="vm-chart-sub">Comparar categorías → <code>column</code></p>
+      <div id="chColumn" role="img" aria-label="Gráfica de columnas: Producción 7, Calidad 4, Almacén 3 y Mantenimiento 2 desviaciones abiertas."></div>
+    </figure>
+    <figure class="vm-chart-card" style="margin:0">
+      <h4 class="vm-chart-title">Causas de paro</h4>
+      <p class="vm-chart-sub">Horas en octubre · ranking con etiquetas largas → <code>bar</code></p>
+      <div id="chBar" role="img" aria-label="Gráfica de barras horizontales: falta de material 14 horas, cambio de modelo 9, falla de herramental 6, ajuste de calidad 4, otros 3."></div>
+    </figure>
+    <figure class="vm-chart-card" style="margin:0">
+      <h4 class="vm-chart-title">Tipo de desviación</h4>
+      <p class="vm-chart-sub">Partes de un total, 3 rebanadas + Otros → <code>donut</code></p>
+      <div id="chDonut" role="img" aria-label="Gráfica de dona: dimensional 45 %, apariencia 30 %, documentación 15 %, otros 10 %."></div>
+    </figure>
+    <figure class="vm-chart-card" style="margin:0">
+      <h4 class="vm-chart-title">Cumplimiento de auditorías</h4>
+      <p class="vm-chart-sub">Contra la meta de 90 % · gráfica de estado → <code>status: true</code></p>
+      <div id="chStatus" role="img" aria-label="Gráfica de columnas de estado: Producción 96 % cumple, Almacén 91 % cumple, Calidad 84 % en riesgo, Mantenimiento 72 % no cumple, contra meta de 90 %."></div>
+    </figure>
+  </div>
+
+  <h3>Paleta en orden fijo</h3>
+  <p>El primer color de cada gráfica es siempre el azul de VIMO; los demás se usan en este orden, validado para daltonismo
+    (deuteranopia, protanopia y tritanopia): dos series vecinas se distinguen siempre, y cada color tiene contraste de 3:1
+    contra el fondo en tema claro y oscuro. El tema oscuro usa sus propios valores.
+    En pasteles, donas y dispersión, donde cualquier color puede quedar junto a otro, usa <b>3 series como máximo</b>
+    o pon etiquetas.</p>
+  <div class="chart-palette">
+    <span><i style="background:var(--vm-chart-1)"></i><code>--vm-chart-1</code> Azul #2149A5</span>
+    <span><i style="background:var(--vm-chart-6)"></i><code>--vm-chart-6</code> Verde #45A768</span>
+    <span><i style="background:var(--vm-chart-2)"></i><code>--vm-chart-2</code> Naranja #E8710A</span>
+    <span><i style="background:var(--vm-chart-5)"></i><code>--vm-chart-5</code> Rosa #D6408B</span>
+    <span><i style="background:var(--vm-chart-4)"></i><code>--vm-chart-4</code> Ámbar #BD8D00</span>
+    <span><i style="background:var(--vm-chart-3)"></i><code>--vm-chart-3</code> Turquesa #10A3B5</span>
+  </div>
+
+  <h3>Reglas</h3>
+  <ol>
+    <li><b>Orden fijo.</b> No se cambia el orden de la paleta ni se agregan colores.</li>
+    <li><b>Más de 6 series:</b> agrupa en “Otros” o divide en varias gráficas.</li>
+    <li><b>El color sigue a la entidad.</b> Si la Línea 2 es naranja, es naranja en todas las gráficas del sistema.</li>
+    <li><b>Verde, ámbar y rojo solo para estados</b> (cumple, en riesgo, no cumple), activados con <code>status: true</code>.</li>
+    <li><b>Nunca dos ejes Y.</b> Dos medidas distintas van en dos gráficas.</li>
+    <li><b>El texto nunca va del color de la serie.</b> Títulos, valores y leyendas usan los tokens de texto.</li>
+    <li><b>Accesible:</b> cada gráfica lleva <code>role="img"</code> y un <code>aria-label</code> que resume lo que muestra.</li>
+  </ol>
+
+  <h3>Qué gráfica usar</h3>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th scope="col">Quieres mostrar…</th><th scope="col">Tipo</th></tr></thead>
+    <tbody>
+      <tr><td>Tendencia en el tiempo</td><td><code>line</code> (o <code>area</code> con una sola serie)</td></tr>
+      <tr><td>Comparar categorías</td><td><code>column</code></td></tr>
+      <tr><td>Ranking o etiquetas largas</td><td><code>bar</code> horizontal</td></tr>
+      <tr><td>Composición por periodo</td><td><code>stacked</code></td></tr>
+      <tr><td>Partes de un total</td><td><code>donut</code>, máximo 3 rebanadas + “Otros”</td></tr>
+      <tr><td>Cumplimiento contra una meta</td><td><code>column</code> con <code>status: true</code>, o una tarjeta KPI</td></tr>
+      <tr><td>Un solo número</td><td>No es gráfica: <code>.vm-kpi</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Uso</h3>
+  <pre class="solo"><code>&lt;!-- Hospedado en el Hub, versión fija. No usar 5.x: cambia a licencia dual --&gt;
+&lt;script src="../lib/apexcharts/4.7.0/apexcharts.min.js"&gt;&lt;/script&gt;
+&lt;script src="../vimo-charts.js"&gt;&lt;/script&gt;
+
+&lt;figure class="vm-chart-card"&gt;
+  &lt;h4 class="vm-chart-title"&gt;Piezas por hora por línea&lt;/h4&gt;
+  &lt;p class="vm-chart-sub"&gt;Semanas 37 a 44 de 2026&lt;/p&gt;
+  &lt;div class="vm-chart" id="pph" role="img" aria-label="Resumen de lo que muestra"&gt;&lt;/div&gt;
+&lt;/figure&gt;
+
+&lt;script&gt;
+VmChart.create('#pph', {
+  type: 'line',                       // line | area | column | bar | stacked | donut | radialBar
+  categories: ['S37','S38','S39','S40'],
+  series: [{ name:'Línea 1', data:[386, 392, 398, 401] }],
+  unit: ' pzs/h'
+});
+// Cambiar datos sin recrear: VmChart.update('#pph', series, categorias)
+&lt;/script&gt;</code></pre>
+  <p><code>vimo-charts.js</code> aplica lo que ves en esta página: fuente y colores desde los tokens, sin barra de herramientas, cuadrícula punteada, cada gráfica se anima al entrar en pantalla (las barras y puntos aparecen uno tras otro), sin contornos en barras, sin animación si el sistema pide “reducir movimiento”, y actualización automática al cambiar el tema (esto resuelve el pendiente de la v2, donde había que recargar). En Blazor se usa por JS interop con <code>JS.InvokeVoidAsync("VmChart.create", el, opciones)</code>; no se instala el paquete Blazor-ApexCharts.</p>
+</section>
+
+<!-- ================= MENÚ, PROGRESO, STEPPER Y VACÍO ================= -->
+<section class="doc" id="progreso" aria-labelledby="h-prog">
+  <h2 id="h-prog">Menú, progreso, stepper y estado vacío</h2>
+  <p class="lead">Cuatro componentes con animación. Las animaciones esperan a que el componente aparezca en pantalla, duran menos de un segundo, solo se repiten en estados de espera o vacíos, y se apagan con “reducir movimiento”. En Modo planta no hay animaciones en bucle.</p>
+
+  <h3>Menú de acciones</h3>
+  <p>Para las acciones que no caben a la vista: la cuarta acción de una fila en adelante, o las opciones de un botón como Exportar. Se abre con clic, Enter o Espacio; se recorre con ↑ ↓, Inicio y Fin; Esc lo cierra y regresa el foco al botón.</p>
+  <div class="demo">
+    <button class="vm-btn vm-btn-secondary vm-btn-icon vm-tip" type="button" id="menuDemo" aria-haspopup="menu" aria-expanded="false" aria-label="Más acciones de OV-2026-0151" data-vm-tip="Más acciones"><i data-lucide="ellipsis-vertical" width="18" height="18" aria-hidden="true"></i></button>
+    <button class="vm-btn vm-btn-secondary" type="button" id="menuExport" aria-haspopup="menu" aria-expanded="false"><i data-lucide="download" width="18" height="18" aria-hidden="true"></i>Exportar<i data-lucide="chevron-down" width="16" height="16" stroke-width="2" aria-hidden="true"></i></button>
+  </div>
+  <pre><code>VmMenu(boton, {
+  title: 'OV-2026-0151', subtitle: 'Por aprobar',
+  items: [
+    { group: 'Documento' },
+    { label: 'Duplicar', icon: 'copy', kbd: 'D', onSelect: duplicar },
+    { label: 'Imprimir', icon: 'printer', kbd: 'P', onSelect: imprimir },
+    { group: 'Flujo' },
+    { label: 'Reasignar', icon: 'user-pen', disabled: true, reason: 'Sin permiso' },
+    { sep: true },
+    { label: 'Eliminar', icon: 'trash-2', danger: true, onSelect: eliminar }
+  ]
+});</code></pre>
+  <ul>
+    <li>Las opciones sin permiso no se ocultan: se ven grises con el motivo, para que el usuario sepa que existen y a quién pedirlas.</li>
+    <li>Eliminar siempre va al final, separado, en rojo y con confirmación.</li>
+    <li>Máximo 8 opciones; si hay más, el registro necesita su propia pantalla de detalle.</li>
+  </ul>
+
+  <h3>Progreso</h3>
+  <p>Las barras se llenan al aparecer, cambian de color solas al pasar los umbrales y muestran la meta como una marca. Llevan un degradado de su color a uno más claro hacia la punta (sólido en Modo planta).</p>
+  <div class="demo col">
+    <div class="prog-grid">
+      <div class="vm-field">
+        <span class="vm-label" id="pg1">Auditorías del año</span>
+        <div class="vm-progress" data-vm-progress="62" data-goal="75" role="progressbar" aria-labelledby="pg1" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"><span></span><i class="goal" aria-hidden="true"></i></div>
+        <span class="vm-progress-sub"><b data-vm-countup="62">0</b> de 100 · meta 75</span>
+      </div>
+      <div class="vm-field">
+        <span class="vm-label" id="pg2">Uso del presupuesto de mantenimiento</span>
+        <div class="vm-progress" data-vm-progress="88" data-warn="85" data-danger="95" role="progressbar" aria-labelledby="pg2" aria-valuemin="0" aria-valuemax="100" aria-valuenow="88"><span></span></div>
+        <span class="vm-progress-sub"><b data-vm-countup="88">0</b> % · se pone ámbar en 85 % y rojo en 95 %</span>
+      </div>
+      <div class="vm-field">
+        <span class="vm-label" id="pg3">Subiendo evidencia</span>
+        <div class="vm-progress is-active" data-vm-progress="45" role="progressbar" aria-labelledby="pg3" aria-valuemin="0" aria-valuemax="100" aria-valuenow="45"><span></span></div>
+        <span class="vm-progress-sub">3 de 7 archivos</span>
+      </div>
+      <div class="vm-field">
+        <span class="vm-label" id="pg4">Sincronizando con el Hub</span>
+        <div class="vm-progress is-indeterminate" role="progressbar" aria-labelledby="pg4"><span></span></div>
+        <span class="vm-progress-sub">Sin porcentaje: cuando no se sabe cuánto falta</span>
+      </div>
+    </div>
+    <div class="prog-row">
+      <div class="vm-ring" data-vm-ring="78" role="img" aria-label="OEE 78 %"><span><b data-vm-countup="78">0</b>%</span></div>
+      <div class="vm-ring is-success vm-ring-sm" data-vm-ring="96" role="img" aria-label="Cumplimiento 96 %"><span><b data-vm-countup="96">0</b>%</span></div>
+      <div class="vm-ring is-warning vm-ring-sm" data-vm-ring="84" role="img" aria-label="Calidad 84 %"><span><b data-vm-countup="84">0</b>%</span></div>
+      <div class="vm-ring is-danger vm-ring-sm" data-vm-ring="61" role="img" aria-label="Entregas a tiempo 61 %"><span><b data-vm-countup="61">0</b>%</span></div>
+      <div class="vm-field" style="flex:1 1 220px">
+        <span class="vm-label" id="pg5">Módulos de capacitación</span>
+        <div class="vm-progress-steps" role="img" aria-labelledby="pg5" aria-label="3 de 4 módulos"><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span></span></div>
+        <span class="vm-progress-sub">3 de 4 módulos</span>
+      </div>
+    </div>
+  </div>
+  <pre><code>&lt;div class="vm-progress" data-vm-progress="62" data-goal="75" data-warn="85" data-danger="95"&gt;&lt;/div&gt;
+&lt;div class="vm-progress is-indeterminate"&gt;&lt;/div&gt;                &lt;!-- sin porcentaje --&gt;
+&lt;div class="vm-ring is-success" data-vm-ring="96"&gt;&lt;span data-vm-countup="96"&gt;0&lt;/span&gt;&lt;/div&gt;
+VmProgress.set(el, 70);                                      // actualizar con animación</code></pre>
+
+  <h3>Stepper</h3>
+  <p>Muestra quién tiene el registro, desde cuándo y qué dijo. La línea se pinta paso a paso al aparecer y el paso actual late suavemente.</p>
+  <div class="demo col">
+    <ol class="vm-stepper" data-vm-animate aria-label="Flujo de aprobación de OV-2026-0151">
+      <li class="is-done" style="--i:0"><span class="vm-step-dot"><i data-lucide="check" width="14" height="14" stroke-width="2.5" aria-hidden="true"></i></span><div class="vm-step-body"><span class="vm-step-title">Solicitante</span><span class="vm-step-meta"><i class="vm-step-av">CR</i>Carlos Ruiz · 27 oct</span></div></li>
+      <li class="is-done" style="--i:1"><span class="vm-step-dot"><i data-lucide="check" width="14" height="14" stroke-width="2.5" aria-hidden="true"></i></span><div class="vm-step-body"><span class="vm-step-title">Jefe directo</span><span class="vm-step-meta"><i class="vm-step-av">LM</i>Laura Méndez · 27 oct · 2 h</span><q class="vm-step-note">Precio validado con el cliente</q></div></li>
+      <li class="is-current" style="--i:2" aria-current="step"><span class="vm-step-dot">3</span><div class="vm-step-body"><span class="vm-step-title">Finanzas</span><span class="vm-step-meta"><i class="vm-step-av">AT</i>Ana Torres · desde hace 1 día</span></div></li>
+      <li class="" style="--i:3"><span class="vm-step-dot">4</span><div class="vm-step-body"><span class="vm-step-title">Facturación</span><span class="vm-step-meta">Pendiente</span></div></li>
+    </ol>
+    <ol class="vm-stepper" data-vm-animate aria-label="Flujo rechazado de OV-2026-0143">
+      <li class="is-done" style="--i:0"><span class="vm-step-dot"><i data-lucide="check" width="14" height="14" stroke-width="2.5" aria-hidden="true"></i></span><div class="vm-step-body"><span class="vm-step-title">Solicitante</span><span class="vm-step-meta"><i class="vm-step-av">LM</i>Laura Méndez · 22 oct</span></div></li>
+      <li class="is-rejected" style="--i:1" aria-current="step"><span class="vm-step-dot"><i data-lucide="x" width="14" height="14" stroke-width="2.5" aria-hidden="true"></i></span><div class="vm-step-body"><span class="vm-step-title">Finanzas</span><span class="vm-step-meta"><i class="vm-step-av">AT</i>Ana Torres · 23 oct</span><q class="vm-step-note">El cliente tiene saldo vencido de 90 días</q></div></li>
+      <li class="" style="--i:2"><span class="vm-step-dot">3</span><div class="vm-step-body"><span class="vm-step-title">Facturación</span><span class="vm-step-meta">No aplica</span></div></li>
+    </ol>
+  </div>
+  <p>La versión vertical sirve para historiales con más detalle. En celular, el stepper siempre se vuelve vertical.</p>
+  <div class="demo">
+    <ol class="vm-stepper is-vertical" data-vm-animate aria-label="Historial de OT-1042">
+      <li class="is-done" style="--i:0"><span class="vm-step-dot"><i data-lucide="check" width="14" height="14" stroke-width="2.5" aria-hidden="true"></i></span><div class="vm-step-body"><span class="vm-step-title">Reporte de falla</span><span class="vm-step-meta"><i class="vm-step-av">JP</i>Jorge Pérez · 26 oct · 07:15</span><q class="vm-step-note">Ruido anormal en el rodamiento de la prensa 4</q></div></li>
+      <li class="is-done" style="--i:1"><span class="vm-step-dot"><i data-lucide="check" width="14" height="14" stroke-width="2.5" aria-hidden="true"></i></span><div class="vm-step-body"><span class="vm-step-title">Diagnóstico</span><span class="vm-step-meta"><i class="vm-step-av">MS</i>María Sánchez · 26 oct · 09:40</span></div></li>
+      <li class="is-current" style="--i:2" aria-current="step"><span class="vm-step-dot">3</span><div class="vm-step-body"><span class="vm-step-title">Reparación</span><span class="vm-step-meta"><i class="vm-step-av">MS</i>María Sánchez · en curso</span></div></li>
+      <li class="" style="--i:3"><span class="vm-step-dot">4</span><div class="vm-step-body"><span class="vm-step-title">Liberación de calidad</span><span class="vm-step-meta">Pendiente</span></div></li>
+    </ol>
+  </div>
+  <pre><code>&lt;ol class="vm-stepper" data-vm-animate&gt;
+  &lt;li class="is-done"&gt;&lt;span class="vm-step-dot"&gt;&lt;i data-lucide="check"&gt;&lt;/i&gt;&lt;/span&gt;
+    &lt;div class="vm-step-body"&gt;&lt;span class="vm-step-title"&gt;Jefe directo&lt;/span&gt;
+      &lt;span class="vm-step-meta"&gt;&lt;i class="vm-step-av"&gt;LM&lt;/i&gt;Laura Méndez · 27 oct&lt;/span&gt;
+      &lt;q class="vm-step-note"&gt;Precio validado&lt;/q&gt;&lt;/div&gt;&lt;/li&gt;
+  &lt;li class="is-current" aria-current="step"&gt;…&lt;/li&gt;          &lt;!-- .is-rejected pone el comentario en rojo --&gt;
+&lt;/ol&gt;                                                       &lt;!-- .is-vertical para historial --&gt;</code></pre>
+
+  <h3 id="vacio">Estado vacío</h3>
+  <p>Siempre con una acción. El ícono flota despacio dentro de un anillo que gira, y título, texto y botón entran escalonados.</p>
+  <div class="demo">
+    <div class="empty-grid">
+      <div class="vm-empty is-boxed" data-vm-animate>
+        <div class="vm-empty-icon"><i data-lucide="inbox" width="26" height="26" aria-hidden="true"></i></div>
+        <div class="vm-empty-title">Aún no hay órdenes de trabajo</div>
+        <p class="vm-empty-text">Crea la primera para empezar a darle seguimiento.</p>
+        <div class="vm-empty-actions"><button class="vm-btn vm-btn-primary" type="button" data-empty="crear"><i data-lucide="plus" width="18" height="18" aria-hidden="true"></i>Crear orden</button></div>
+      </div>
+      <div class="vm-empty is-boxed is-search" data-vm-animate>
+        <div class="vm-empty-icon"><i data-lucide="search-x" width="26" height="26" aria-hidden="true"></i></div>
+        <div class="vm-empty-title">Sin resultados para <q>acero</q></div>
+        <p class="vm-empty-text">Revisa la ortografía o quita algún filtro.</p>
+        <div class="vm-empty-actions"><button class="vm-btn vm-btn-secondary" type="button" data-empty="filtros">Quitar filtros</button></div>
+      </div>
+      <div class="vm-empty is-boxed is-error" data-vm-animate>
+        <div class="vm-empty-icon"><i data-lucide="cloud-alert" width="26" height="26" aria-hidden="true"></i></div>
+        <div class="vm-empty-title">No se pudieron cargar las órdenes</div>
+        <p class="vm-empty-text">Revisa tu conexión e inténtalo de nuevo. Si sigue fallando, avisa a TI.</p>
+        <div class="vm-empty-actions"><button class="vm-btn vm-btn-secondary" type="button" data-empty="reintentar"><i data-lucide="rotate-cw" width="18" height="18" aria-hidden="true"></i>Reintentar</button></div>
+      </div>
+      <div class="vm-empty is-boxed is-locked" data-vm-animate>
+        <div class="vm-empty-icon"><i data-lucide="lock" width="26" height="26" aria-hidden="true"></i></div>
+        <div class="vm-empty-title">No tienes acceso a Costos</div>
+        <p class="vm-empty-text">Pide acceso a tu jefe directo o al administrador de Finanzas.</p>
+        <div class="vm-empty-actions"><button class="vm-btn vm-btn-secondary" type="button" data-empty="acceso"><i data-lucide="key-round" width="18" height="18" aria-hidden="true"></i>Solicitar acceso</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th scope="col">Variante</th><th scope="col">Cuándo</th><th scope="col">Ícono</th><th scope="col">Acción</th></tr></thead>
+    <tbody>
+      <tr><td><code>.vm-empty</code></td><td>Todavía no hay registros</td><td><code>inbox</code></td><td>Crear</td></tr>
+      <tr><td><code>.is-search</code></td><td>La búsqueda o los filtros no encontraron nada; muestra el término buscado</td><td><code>search-x</code></td><td>Quitar filtros</td></tr>
+      <tr><td><code>.is-error</code></td><td>No se pudo cargar</td><td><code>cloud-alert</code></td><td>Reintentar</td></tr>
+      <tr><td><code>.is-locked</code></td><td>El usuario no tiene permiso</td><td><code>lock</code></td><td>Solicitar acceso</td></tr>
+    </tbody>
+  </table></div>
+  <p>Modificadores: <code>.is-boxed</code> agrega el borde punteado y <code>.is-compact</code> lo reduce para usarlo dentro de una tarjeta o un panel.</p>
+</section>
+
+<!-- ================= ARRASTRAR Y SOLTAR ================= -->
+<section class="doc" id="arrastrar" aria-labelledby="h-drag">
+  <h3 id="h-tl">Línea de tiempo</h3>
+  <p>Bitácora de actividad de un registro (quién hizo qué y cuándo), agrupada por día. Para un flujo con pasos fijos y pendientes se usa el stepper; la línea de tiempo solo cuenta lo que ya pasó. Cada evento lleva un círculo con ícono o iniciales; el color del estado (<code>.is-success</code>, <code>.is-warning</code>, <code>.is-danger</code>, <code>.is-info</code>) siempre acompaña a un texto que lo dice.</p>
+  <div class="demo col">
+    <div class="vm-timeline" aria-label="Actividad de OT-1042">
+      <h4 class="vm-tl-day">Hoy · 8 nov</h4>
+      <ol class="vm-tl-list">
+        <li class="vm-tl-item is-success"><span class="vm-tl-dot"><i data-lucide="check" width="16" height="16" aria-hidden="true"></i></span><div class="vm-tl-body"><p class="vm-tl-title"><b>María Sánchez</b> cambió el estado a <span class="vm-badge is-success">Cerrada</span></p><time class="vm-tl-time" datetime="2026-11-08T09:40">09:40</time></div></li>
+        <li class="vm-tl-item"><span class="vm-tl-dot">JP</span><div class="vm-tl-body"><p class="vm-tl-title"><b>Jorge Pérez</b> comentó</p><time class="vm-tl-time" datetime="2026-11-08T08:15">08:15</time><blockquote class="vm-tl-note">Se cambió el rodamiento y la prensa 4 ya opera sin ruido.</blockquote></div></li>
+      </ol>
+      <h4 class="vm-tl-day">Ayer · 7 nov</h4>
+      <ol class="vm-tl-list">
+        <li class="vm-tl-item is-info"><span class="vm-tl-dot"><i data-lucide="paperclip" width="16" height="16" aria-hidden="true"></i></span><div class="vm-tl-body"><p class="vm-tl-title"><b>María Sánchez</b> adjuntó 2 archivos</p><time class="vm-tl-time" datetime="2026-11-07T16:05">16:05</time><div class="vm-tl-files"><a class="vm-tl-file" href="#h-tl"><i data-lucide="file-text" width="16" height="16" aria-hidden="true"></i>diagnostico.pdf</a><a class="vm-tl-file" href="#h-tl"><i data-lucide="paperclip" width="16" height="16" aria-hidden="true"></i>prensa-4.jpg</a></div></div></li>
+        <li class="vm-tl-item is-warning"><span class="vm-tl-dot"><i data-lucide="triangle-alert" width="16" height="16" aria-hidden="true"></i></span><div class="vm-tl-body"><p class="vm-tl-title"><b>Sistema</b> marcó la orden como <span class="vm-badge is-warning">Por vencer</span></p><time class="vm-tl-time" datetime="2026-11-07T07:00">07:00</time></div></li>
+      </ol>
+    </div>
+  </div>
+  <pre class="solo"><code>&lt;div class="vm-timeline" aria-label="Actividad de OT-1042"&gt;
+  &lt;h4 class="vm-tl-day"&gt;Hoy · 8 nov&lt;/h4&gt;
+  &lt;ol class="vm-tl-list"&gt;
+    &lt;li class="vm-tl-item is-success"&gt;
+      &lt;span class="vm-tl-dot"&gt;&lt;i data-lucide="check"&gt;&lt;/i&gt;&lt;/span&gt;   &lt;!-- o iniciales: &lt;span class="vm-tl-dot"&gt;JP&lt;/span&gt; --&gt;
+      &lt;div class="vm-tl-body"&gt;
+        &lt;p class="vm-tl-title"&gt;&lt;b&gt;María Sánchez&lt;/b&gt; cambió el estado a &lt;span class="vm-badge is-success"&gt;Cerrada&lt;/span&gt;&lt;/p&gt;
+        &lt;time class="vm-tl-time" datetime="2026-11-08T09:40"&gt;09:40&lt;/time&gt;
+        &lt;blockquote class="vm-tl-note"&gt;Comentario opcional&lt;/blockquote&gt;
+      &lt;/div&gt;
+    &lt;/li&gt;
+  &lt;/ol&gt;
+&lt;/div&gt;</code></pre>
+  <h2 id="h-drag">Arrastrar y soltar</h2>
+  <p class="lead">Kanban para mover órdenes de trabajo entre etapas y listas para cambiar prioridades. Siempre hay una forma de hacerlo sin mouse: el botón de la agarradera abre un menú para mover con el teclado.</p>
+
+  <h3>Kanban</h3>
+  <div class="vm-kanban" id="kanban" aria-label="Órdenes de trabajo de mantenimiento">
+    <section class="vm-kanban-col" data-col="Pendiente" aria-label="Pendiente"><header><span class="vm-kanban-dot" style="background:var(--vm-border-strong)"></span>Pendiente<span class="vm-count is-muted"></span></header><div class="vm-kanban-list" data-vm-sortable data-vm-sortable-group="ot"></div></section>
+    <section class="vm-kanban-col" data-col="En proceso" aria-label="En proceso"><header><span class="vm-kanban-dot" style="background:var(--vm-action)"></span>En proceso<span class="vm-count is-muted"></span></header><div class="vm-kanban-list" data-vm-sortable data-vm-sortable-group="ot"></div></section>
+    <section class="vm-kanban-col" data-col="En revisión" aria-label="En revisión"><header><span class="vm-kanban-dot" style="background:var(--vm-warning)"></span>En revisión<span class="vm-count is-muted"></span></header><div class="vm-kanban-list" data-vm-sortable data-vm-sortable-group="ot"></div></section>
+    <section class="vm-kanban-col" data-col="Terminado" aria-label="Terminado"><header><span class="vm-kanban-dot" style="background:var(--vm-success)"></span>Terminado<span class="vm-count is-muted"></span></header><div class="vm-kanban-list" data-vm-sortable data-vm-sortable-group="ot"></div></section>
+  </div>
+  <div class="vm-sr-only" id="dragLive" aria-live="polite"></div>
+  <pre class="solo"><code>&lt;div class="vm-kanban-list" data-vm-sortable data-vm-sortable-group="ot" data-column="pendiente"&gt;
+  &lt;article class="vm-kanban-card" data-id="OT-1042"&gt;
+    &lt;button class="vm-drag-handle" aria-label="Mover OT-1042"&gt;&lt;i data-lucide="grip-vertical"&gt;&lt;/i&gt;&lt;/button&gt; …
+  &lt;/article&gt;
+&lt;/div&gt;
+kanban.addEventListener('vm:sorted', e =&gt; { /* e.detail = { id, from, to, newIndex } */ });</code></pre>
+
+  <h3>Lista reordenable</h3>
+  <p>Arrastra desde la agarradera o, con el foco en ella, usa Alt + ↑ y Alt + ↓.</p>
+  <div class="demo">
+    <ol class="vm-sortable" id="prioList" data-vm-sortable aria-label="Prioridad de líneas para el turno matutino">
+      <li data-id="L3"><button class="vm-drag-handle" type="button" aria-label="Mover Línea 3"><i data-lucide="grip-vertical" width="18" height="18" aria-hidden="true"></i></button><span class="vm-sortable-pos"></span><span class="vm-sortable-txt"><b>Línea 3 · Ensamble final</b><small>Pedido urgente de Grupo Industrial Arteaga</small></span><span class="vm-badge is-danger">Urgente</span></li>
+      <li data-id="L1"><button class="vm-drag-handle" type="button" aria-label="Mover Línea 1"><i data-lucide="grip-vertical" width="18" height="18" aria-hidden="true"></i></button><span class="vm-sortable-pos"></span><span class="vm-sortable-txt"><b>Línea 1 · Estampado</b><small>Programa semanal</small></span><span class="vm-badge is-neutral">Normal</span></li>
+      <li data-id="L4"><button class="vm-drag-handle" type="button" aria-label="Mover Línea 4"><i data-lucide="grip-vertical" width="18" height="18" aria-hidden="true"></i></button><span class="vm-sortable-pos"></span><span class="vm-sortable-txt"><b>Línea 4 · Pintura</b><small>Espera material desde las 06:00</small></span><span class="vm-badge is-warning">Alta</span></li>
+      <li data-id="L2"><button class="vm-drag-handle" type="button" aria-label="Mover Línea 2"><i data-lucide="grip-vertical" width="18" height="18" aria-hidden="true"></i></button><span class="vm-sortable-pos"></span><span class="vm-sortable-txt"><b>Línea 2 · Soldadura</b><small>Mantenimiento preventivo a las 10:00</small></span><span class="vm-badge is-neutral">Normal</span></li>
+    </ol>
+  </div>
+  <ul>
+    <li>Solo se arrastra desde la agarradera <code>grip-vertical</code>; los botones y enlaces dentro de la tarjeta siguen funcionando.</li>
+    <li>Al soltar: la tarjeta queda en su lugar, los contadores se actualizan y se confirma con un aviso. Si el servidor rechaza el cambio, la tarjeta regresa y se explica por qué.</li>
+    <li>En Modo planta las tarjetas y agarraderas crecen para moverlas con el dedo.</li>
+  </ul>
+</section>
+
+<!-- ================= CALENDARIO TIPO OUTLOOK ================= -->
+<section class="doc" id="agenda" aria-labelledby="h-ag">
+  <h2 id="h-ag">Agenda y calendario</h2>
+  <p class="lead">Para programar reuniones, auditorías, mantenimientos y paros. Vista de día, semana y mes; haz clic en un espacio vacío para crear un evento en esa hora, o en un evento para ver su detalle. Los eventos de ejemplo se acomodan a la semana actual.</p>
+  <div id="agendaRoot"></div>
+  <pre class="solo"><code>const agenda = VmAgenda.init('#agenda', {
+  view: 'week', hourStart: 6, hourEnd: 21,
+  types: { reunion: 'Reuniones', auditoria: 'Auditorías', mantto: 'Mantenimiento', paro: 'Paros programados' },
+  events: [{ title: 'Revisión de OEE', start: '2026-10-26T10:00', end: '2026-10-26T11:30', type: 'reunion', place: 'Sala Bajío' }],
+  onCreate: (inicio, fin) =&gt; VmModal.open('nuevaReunion'),
+  onEventClick: ev =&gt; mostrarDetalle(ev)
+});
+agenda.on('range', async r =&gt; agenda.setEvents(await api.eventos(r.desde, r.hasta)));   // pide solo lo visible</code></pre>
+  <ul>
+    <li>Cada tipo de evento tiene un color fijo, con fondo suave y una barra del color a la izquierda; el texto siempre usa el tono oscuro del mismo color.</li>
+    <li>La línea roja marca la hora actual en el día de hoy. Al abrir, la vista se desplaza a las 7:00.</li>
+    <li>Los eventos que se enciman se acomodan lado a lado. En la vista de mes se muestran tres por día y “+2 más”.</li>
+    <li>La lista de calendarios de la izquierda prende y apaga cada tipo.</li>
+    <li>Cada evento es un botón con nombre completo: “Revisión de OEE, lunes 26 de octubre, de 10:00 a 11:30, Sala Bajío”.</li>
+  </ul>
+</section>
+
+<!-- ================= CARGA ================= -->
+<section class="doc" id="carga" aria-labelledby="h-carga">
+  <h2 id="h-carga">Carga, vacío y error</h2>
+  <p class="lead">Elige según lo que se espera, y deja siempre una salida: todo estado vacío o de error trae una acción. Las variantes de estado vacío están en <a href="#vacio">Menú, progreso, stepper y estado vacío</a>.</p>
+  <div class="demo">
+    <div style="flex:1 1 260px;display:flex;flex-direction:column;gap:10px" role="status" aria-label="Cargando órdenes">
+      <span class="vm-skeleton" style="width:40%;height:16px"></span>
+      <span class="vm-skeleton"></span><span class="vm-skeleton" style="width:85%"></span><span class="vm-skeleton" style="width:70%"></span>
+    </div>
+  </div>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th scope="col">Situación</th><th scope="col">Usa</th><th scope="col">Llamada</th></tr></thead>
+    <tbody>
+      <tr><td>Clic en un botón, menos de 1 s</td><td>Botón cargando</td><td><code>.is-loading</code></td></tr>
+      <tr><td>Un bloque se actualiza</td><td>Capa sobre el bloque</td><td><code>VmLoading.show(el, 'Cargando…')</code></td></tr>
+      <tr><td>Primera carga de una lista</td><td>Esqueleto</td><td><code>.vm-skeleton</code>, <code>.vm-sk-row</code></td></tr>
+      <tr><td>Cambio de pantalla</td><td>Barra superior</td><td><code>VmLoading.bar.start()</code></td></tr>
+      <tr><td>Proceso no interrumpible</td><td>Pantalla bloqueante</td><td><code>VmLoading.full('Guardando…')</code></td></tr>
+      <tr><td>Lista sin datos</td><td>Estado vacío</td><td><code>.vm-empty</code> + <code>.is-search</code>, <code>.is-error</code>, <code>.is-locked</code></td></tr>
+    </tbody>
+  </table></div>
+  <p>La capa aparece solo si tarda más de 150 ms y se queda al menos 0.4 s. Después de 4 s agrega “Está tardando más de lo normal…”. En Modo planta los esqueletos quedan quietos.</p>
+</section>
+
+<!-- ================= ESTADOS DEL SISTEMA ================= -->
+<section class="doc" id="estados" aria-labelledby="h-est">
+  <h2 id="h-est">Estados del sistema</h2>
+  <p class="lead">En planta la red se cae y las sesiones vencen a media captura. La regla es una: el usuario nunca pierde lo que capturó, y siempre sabe qué está pasando y qué hacer.</p>
+
+  <h3>Sin conexión</h3>
+  <p>Prueba los botones: el aviso aparece debajo de la barra superior en toda la página. También se activa solo si tu equipo pierde la red de verdad.</p>
+  <div class="demo">
+    <div class="state-demo">
+      <div class="state-row">
+        <button class="vm-btn vm-btn-secondary" type="button" id="goOffline"><i data-lucide="wifi-off" width="18" height="18" aria-hidden="true"></i>Simular sin conexión</button>
+        <button class="vm-btn vm-btn-secondary" type="button" id="goOnline" disabled><i data-lucide="wifi" width="18" height="18" aria-hidden="true"></i>Restablecer conexión</button>
+      </div>
+      <div class="state-row">
+        <button class="vm-btn vm-btn-secondary" type="button" id="offSave"><i data-lucide="save" width="18" height="18" aria-hidden="true"></i>Guardar borrador</button>
+        <button class="vm-btn vm-btn-primary vm-tip" type="button" id="offApprove" data-vm-needs-net data-vm-tip="Aprobar orden"><i data-lucide="check" width="18" height="18" aria-hidden="true"></i>Aprobar orden</button>
+        <span class="vm-sync is-synced" id="syncChip" data-vm-sync><i data-lucide="cloud-check" width="16" height="16" stroke-width="2" aria-hidden="true"></i>Todo enviado</span>
+      </div>
+      <span class="vm-hint" id="offHint">Sin conexión, Guardar sigue funcionando y Aprobar se desactiva con el motivo.</span>
+    </div>
+  </div>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th scope="col">Momento</th><th scope="col">Qué ve el usuario</th><th scope="col">Qué hace el sistema</th></tr></thead>
+    <tbody>
+      <tr><td>Se pierde la red</td><td>Barra ámbar con ícono <code>wifi-off</code>: “Sin conexión. Puedes seguir capturando…”</td><td>Guarda cada cambio en el equipo (IndexedDB) y los pone en cola</td></tr>
+      <tr><td>Mientras no hay red</td><td>Insignia “Pendiente de enviar” con el número de registros</td><td>Desactiva lo que necesita al servidor (aprobar, consultar) y dice por qué</td></tr>
+      <tr><td>Vuelve la red</td><td>Barra verde “Conexión restablecida. Se enviaron 2 registros”, que se oculta a los 4 s</td><td>Envía la cola en orden; si algo falla, lo marca y avisa</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Nunca se usa un modal para avisar que no hay red: bloquearía justo lo que el usuario sí puede hacer.</li>
+    <li>Un botón desactivado por falta de red lleva tooltip con el motivo (“Necesita conexión”).</li>
+    <li>Escucha <code>vm:offline</code> y <code>vm:online</code> en tu sistema; <code>VmNet.queue(peticion)</code> guarda y reenvía.</li>
+  </ul>
+
+  <h3>Sesión por vencer y vencida</h3>
+  <p>Dos minutos antes de vencer aparece un aviso con cuenta regresiva. Si la sesión vence, una ventana pide la contraseña sin sacar al usuario de la pantalla, y lo capturado se guarda como borrador.</p>
+  <div class="demo">
+    <button class="vm-btn vm-btn-secondary" type="button" id="sessWarnBtn"><i data-lucide="timer" width="18" height="18" aria-hidden="true"></i>Simular aviso de sesión</button>
+    <button class="vm-btn vm-btn-secondary" type="button" id="sessEndBtn"><i data-lucide="lock" width="18" height="18" aria-hidden="true"></i>Simular sesión vencida</button>
+  </div>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th scope="col">Momento</th><th scope="col">Qué ve el usuario</th><th scope="col">Regla</th></tr></thead>
+    <tbody>
+      <tr><td>2 min antes</td><td>Aviso abajo al centro: “Tu sesión terminará en 1:59”, con Seguir conectado y Cerrar sesión</td><td>No interrumpe; el lector de pantalla lo anuncia una vez, no cada segundo</td></tr>
+      <tr><td>Al vencer</td><td>Ventana “Tu sesión terminó” con la contraseña y Volver a entrar</td><td>No se cierra con Esc ni con clic afuera; la pantalla de atrás no se pierde</td></tr>
+      <tr><td>Al volver a entrar</td><td>Toast “Sesión renovada. Tu borrador sigue aquí”</td><td>Si entra otro usuario, el borrador no se le muestra</td></tr>
+    </tbody>
+  </table></div>
+  <p>En Modo planta el tiempo de inactividad puede ser más corto en terminales compartidas; se configura por sistema en <code>VM_CONFIG.sessionMinutes</code>.</p>
+</section>
+
+<!-- ================= PATRONES ================= -->
+<section class="doc" id="patrones" aria-labelledby="h-pat">
+  <h2 id="h-pat">Patrones de pantalla</h2>
+  <p class="lead">Casi todas las pantallas son uno de estos cinco patrones. Un sistema nuevo parte de su pantalla modelo, no de una hoja en blanco. Las cinco cuentan la misma historia (órdenes de compra) y se abren desde la columna Modelo; empieza por <a href="ejemplo-home.html">el Home</a>.</p>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th scope="col">Patrón</th><th scope="col">Para qué</th><th scope="col">Piezas</th><th scope="col">Modelo</th></tr></thead>
+    <tbody>
+      <tr><td>Home</td><td>Entrada a VIMO</td><td>Saludo, recientes, tarjeta por departamento, comunicados, mis pendientes</td><td><a href="ejemplo-home.html"><code>ejemplo-home.html</code></a></td></tr>
+      <tr><td>Lista</td><td>Consultar y filtrar</td><td>Migas, título, acción principal, pestañas, filtros, tabla</td><td><a href="ejemplo-lista.html"><code>ejemplo-lista.html</code></a></td></tr>
+      <tr><td>Captura</td><td>Crear o editar</td><td>Estado, secciones numeradas, partidas, resumen fijo, barra de acciones</td><td><a href="ejemplo-captura.html"><code>ejemplo-captura.html</code></a></td></tr>
+      <tr><td>Detalle</td><td>Revisar y aprobar</td><td>Estado y acciones, stepper, datos, partidas, historial</td><td><a href="ejemplo-detalle.html"><code>ejemplo-detalle.html</code></a></td></tr>
+      <tr><td>Tablero</td><td>Indicadores</td><td>KPI, gráficas, tabla de excepciones</td><td><a href="ejemplo-tablero.html"><code>ejemplo-tablero.html</code></a></td></tr>
+    </tbody>
+  </table></div>
+  <h3>Pantallas de captura</h3>
+  <ul>
+    <li>Una sola acción principal; Guardar borrador y Cancelar son secundarias. Cancelar con cambios pide confirmación.</li>
+    <li>La barra de acciones (<code>.vm-actionbar</code>) se queda abajo e indica si hay cambios sin guardar.</li>
+    <li>Las reglas de negocio se ven antes de enviar: alertas, pasos extra del flujo y presupuesto cambian mientras se captura.</li>
+    <li>Al enviar: confirmación, botón cargando, toast, cambio de insignia, avance del stepper y formulario bloqueado.</li>
+  </ul>
+  <h3>Listas</h3>
+  <ul>
+    <li>La acción principal va arriba a la derecha del título.</li>
+    <li>Vistas guardadas en pestañas con contador; filtros en una fila debajo.</li>
+    <li>El folio es un enlace al detalle. Exportar exporta lo que el usuario ve.</li>
+  </ul>
+</section>
+
+<!-- ================= INTEGRACIÓN ================= -->
+<section class="doc" id="integracion" aria-labelledby="h-int">
+  <h2 id="h-int">Integración técnica</h2>
+  <p class="lead">Los archivos se publican una sola vez en el Hub y cada sistema los enlaza desde ahí, para que una corrección llegue a todos.</p>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th scope="col">Archivo</th><th scope="col">Qué es</th><th scope="col">¿Obligatorio?</th></tr></thead>
+    <tbody>
+      <tr><td><code>vimo-template.css</code></td><td>Tokens, marco, componentes, tema oscuro, Planta, impresión</td><td>Sí</td></tr>
+      <tr><td><code>vimo-ui.js</code></td><td><code>VmShell</code> y el JS de los componentes</td><td>Sí</td></tr>
+      <tr><td><code>lib/lucide/1.56.0/lucide.min.js</code></td><td>Íconos (<code>lucide.createIcons()</code> y <code>VmIcon()</code>)</td><td>Sí</td></tr>
+      <tr><td><code>vimo-charts.js</code> + ApexCharts 4.7.0</td><td>Gráficas</td><td>Si hay gráficas</td></tr>
+      <tr><td><code>vimo-grid.js</code> + tabla</td><td>Tablas de consulta</td><td>Si hay tablas</td></tr>
+      <tr><td><code>vimo-plugins.js</code> + <code>lib/…</code></td><td>Excel, select con búsqueda, escáner, firma, arrastrar</td><td>Solo los que se usen</td></tr>
+    </tbody>
+  </table></div>
+  <pre class="solo"><code>&lt;head&gt;
+  &lt;link rel="stylesheet" href="../fonts/vimo-fonts.css"&gt;   &lt;!-- Inter, alojada en el Hub --&gt;
+  &lt;link rel="stylesheet" href="../vimo-template.css"&gt;
+&lt;/head&gt;
+&lt;body class="vm-body"&gt;
+  … marco …
+  &lt;script&gt;window.VM_CONFIG = { hubUrl: 'http://10.228.25.13/' };&lt;/script&gt;
+  &lt;script src="../vimo-ui.js"&gt;&lt;/script&gt;
+  &lt;!-- tablas, gráficas y complementos, solo si se usan --&gt;
+  &lt;script src="../vimo-plugins.js"&gt;&lt;/script&gt;
+&lt;/body&gt;</code></pre>
+  <h3 id="h-blazor">Componentes de Blazor (Vimo.Blazor)</h3>
+  <p>En un sistema de Blazor (.NET 8 o 9) no hace falta escribir el marcado a mano: el paquete <code>Vimo.Blazor</code> trae los componentes que lo dibujan igual que esta guía, con la accesibilidad incluida. Solo genera el HTML; el CSS y el JavaScript se siguen cargando del Hub. Los íconos se dibujan desde el servidor (en Blazor no se usa <code>&lt;i data-lucide&gt;</code>).</p>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th scope="col">Grupo</th><th scope="col">Componentes</th></tr></thead>
+    <tbody>
+      <tr><td>Arranque</td><td><code>services.AddVimo()</code> (lee <code>"Vimo": { "Url", "Lang", "ProfileUrl", "LogoutUrl" }</code> de appsettings.json) y <code>&lt;VmAssets /&gt;</code> para las hojas y los scripts</td></tr>
+      <tr><td>Marco</td><td><code>VmShell</code> con <code>VmNav</code> (<code>VmNavSection</code>, <code>VmNavItem</code>, <code>VmNavSeparator</code>), <code>VmTopBar</code>, <code>VmNotifications</code>, <code>VmUserMenu</code> y <code>VmPageHeader</code>: el <code>MainLayout.razor</code> de un sistema en unas 20 líneas. Desde la versión 1.2.0, <code>VmIcons.Register</code> agrega íconos propios y <code>VmNav</code> acepta un pie propio (<code>FooterContent</code>)</td></tr>
+      <tr><td>Básicos</td><td><code>VmIcon</code>, <code>VmButton</code>, <code>VmBadge</code>, <code>VmCount</code>, <code>VmAlert</code>, <code>VmEmptyState</code>, <code>VmCard</code>, <code>VmTimeline</code></td></tr>
+      <tr><td>Formularios (dentro de <code>EditForm</code>)</td><td><code>VmInputText</code>, <code>VmInputNumber</code>, <code>VmInputDate</code>, <code>VmSelect</code>, <code>VmTextArea</code>, <code>VmCheck</code>, <code>VmErrorSummary</code>; <code>VmDateRange</code> también fuera de un formulario</td></tr>
+      <tr><td>Ventanas y avisos</td><td><code>VmModal</code> (<code>OpenAsync</code> / <code>CloseAsync</code>), <code>IVmToast</code>, <code>IVmConfirm</code></td></tr>
+      <tr><td>Datos</td><td><code>VmGrid</code> (columnas en C#, <code>OnAction</code> con la fila) y <code>VmChart</code></td></tr>
+    </tbody>
+  </table></div>
+  <pre class="solo"><code>dotnet add package Vimo.Blazor --version 1.0.0 -s \\servidor\vimo\paquetes
+
+&lt;EditForm Model="orden" OnValidSubmit="Guardar"&gt;
+  &lt;DataAnnotationsValidator /&gt;
+  &lt;VmErrorSummary /&gt;
+  &lt;VmInputText Label="Cliente" @bind-Value="orden.Cliente" Hint="Busca por nombre o RFC" /&gt;
+  &lt;VmInputDate Label="Fecha de entrega" @bind-Value="orden.Entrega" /&gt;
+  &lt;VmButton Variant="VmVariant.Primary" Type="submit" Icon="check"&gt;Guardar orden&lt;/VmButton&gt;
+&lt;/EditForm&gt;</code></pre>
+  <h3>Licencias</h3>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th scope="col">Librería</th><th scope="col">Versión</th><th scope="col">Licencia</th><th scope="col">Condición</th></tr></thead>
+    <tbody>
+      <tr><td>ApexCharts</td><td>4.7.0</td><td>MIT</td><td>No actualizar a 5.x (licencia dual); no usar Blazor-ApexCharts</td></tr>
+      <tr><td>Tabulator</td><td>6.7.1</td><td>MIT</td><td>Libre. Motor de <code>VmGrid</code>; reemplaza a ApexGrid, que es de pago si la organización factura 2 M USD o más al año</td></tr>
+      <tr><td>SheetJS</td><td>0.20.3</td><td>Apache-2.0</td><td>Libre</td></tr>
+      <tr><td>Tom Select</td><td>2.6.2</td><td>Apache-2.0</td><td>Libre</td></tr>
+      <tr><td>html5-qrcode</td><td>2.3.8</td><td>Apache-2.0</td><td>Libre; cámara en vivo con HTTPS</td></tr>
+      <tr><td>signature_pad</td><td>5.1.4</td><td>MIT</td><td>Libre</td></tr>
+      <tr><td>SortableJS</td><td>1.15.7</td><td>MIT</td><td>Libre</td></tr>
+      <tr><td>Lucide</td><td>1.56.0</td><td>ISC</td><td>Libre. Único set de íconos permitido</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Integrar un sistema nuevo</h3>
+  <ol>
+    <li>Enlazar los archivos desde el Hub en el orden de carga.</li>
+    <li>Copiar el marco al layout. Blazor: <code>&lt;NavLink class="vm-nav-item"&gt;</code>; MVC: <code>aria-current="page"</code> en el módulo activo.</li>
+    <li>Poner sistema y departamento en la barra superior, módulos en el menú y <code>VM_CONFIG</code> con el usuario.</li>
+    <li>Conectar el inicio de sesión único.</li>
+    <li>Armar cada pantalla desde la pantalla modelo de su patrón.</li>
+    <li>Usar solo <code>vm-*</code> y <code>--vm-*</code>; si falta algo, se pide antes de inventarlo.</li>
+    <li>Revisar con teclado y con Lighthouse antes de publicar.</li>
+  </ol>
+</section>
+
+<!-- ================= PENDIENTES ================= -->
+<section class="doc" id="pendientes" aria-labelledby="h-pend">
+  <h2 id="h-pend">Decisiones pendientes</h2>
+  <p class="lead">Estas decisiones bloquean la publicación de la v1.0 o cambian lo que dice esta guía. Revisadas el 19 de noviembre de 2026.</p>
+  <ul class="checks">
+    <li><input type="checkbox" id="p1" checked><label for="p1"><b>Licencia de ApexGrid.</b> Resuelto: no hay licencia; <code>VmGrid</code> usa Tabulator 6.7.1 (MIT).</label></li>
+    <li><input type="checkbox" id="p2" checked><label for="p2"><b>Colores de departamento.</b> Resuelto: no hay tokens <code>--dept-*</code>; cada departamento trae su color en los datos (<code>--dc</code>) y la librería lo mezcla con blanco (<code>--vm-accent-mix</code>). Queda revisar el contraste con los colores reales cuando vengan de <code>meax_db</code>.</label></li>
+    <li><input type="checkbox" id="p7" checked><label for="p7"><b>Logotipo.</b> Resuelto: SVG, PNG, favicon e íconos de app <code>vimo-*</code> en <code>/vimo/img/</code>, generados con <code>logo-vimo/generar-logo.py</code>. Ver <a href="#iconos">Iconografía y logotipo</a>.</label></li>
+    <li><input type="checkbox" id="p9" checked><label for="p9"><b>Referencia de código.</b> Resuelto: todos los ejemplos de esta guía usan <code>vm-*</code>; Blazor (<code>Vimo.Blazor</code>) y el calendario tienen su sección con el prefijo nuevo.</label></li>
+    <li><input type="checkbox" id="p3" checked><label for="p3"><b>Paleta de gráficas.</b> Resuelto: validada para daltonismo y contraste en tema claro y oscuro; se usa en el orden azul, verde, naranja, rosa, ámbar y turquesa. Ver <a href="#graficas">Gráficas</a>.</label></li>
+    <li><input type="checkbox" id="p4" checked><label for="p4"><b>Departamentos.</b> Resuelto: SCM, Finance, Human Resources, Legal, Special Technology, Production, Quality y President, en ese orden (President al final desde el 1 de diciembre de 2026). Son nombres oficiales en inglés, iguales en los tres idiomas. Sus colores (datos del Hub) están validados para daltonismo entre vecinos del menú.</label></li>
+    <li><input type="checkbox" id="p6" checked><label for="p6"><b>Prefijo <code>vm-</code>.</b> Resuelto: VIMO usa <code>vm-</code> (clases), <code>--vm-</code> (tokens), <code>data-vm-</code>, eventos <code>vm:</code>, <code>Vm*</code> y <code>VM_CONFIG</code>, igual que la 3.0.</label></li>
+    <li><input type="checkbox" id="p8" checked><label for="p8"><b>Pantallas modelo.</b> Resuelto: las 5 páginas de <a href="#patrones">Patrones de pantalla</a> existen y se abren desde la tabla (empieza por <a href="ejemplo-home.html">el Home</a>). Las genera <code>vimo-pruebas/_herramientas/pantallas-modelo.py</code>.</label></li>
+  </ul>
+</section>
+
+</main>
+</div>
+</div>
+
+<dialog class="vm-modal vm-modal-md" id="meetModal" aria-labelledby="meetT" data-vm-dirty-check>
+  <header class="vm-modal-head"><div style="flex:1"><h3 id="meetT">Nuevo evento</h3><p>Se agrega al calendario y se avisa a los participantes.</p></div>
+    <button class="vm-btn vm-btn-ghost vm-btn-icon" type="button" data-vm-modal-close aria-label="Cerrar"><i data-lucide="x" width="18" height="18" aria-hidden="true"></i></button></header>
+  <div class="vm-modal-body vm-modal-scroll">
+    <form class="vm-form-grid" id="meetForm" novalidate style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+      <div class="vm-field" style="grid-column:1/-1"><label for="mtTitle">Título</label><input class="vm-input" id="mtTitle" required placeholder="Ej. Revisión de OEE semanal" aria-describedby="mtTitleE"><span class="vm-field-error" id="mtTitleE" hidden><i data-lucide="circle-alert" width="14" height="14" aria-hidden="true"></i>Escribe un título</span></div>
+      <div class="vm-field"><label for="mtType">Tipo</label><span class="vm-select-wrap"><select class="vm-select" id="mtType"><option value="reunion">Reunión</option><option value="auditoria">Auditoría</option><option value="mantto">Mantenimiento</option><option value="paro">Paro programado</option><option value="capac">Capacitación</option></select><i data-lucide="chevron-down" width="16" height="16" aria-hidden="true"></i></span></div>
+      <div class="vm-field"><label for="mtDate">Fecha</label>
+        <div class="vm-input-group vm-date" data-vm-datepicker><input type="text" id="mtDate" placeholder="dd/mm/aaaa" inputmode="numeric" autocomplete="off"><button type="button" class="vm-input-btn" aria-label="Abrir calendario" aria-haspopup="dialog" aria-expanded="false"><i data-lucide="calendar" width="18" height="18" aria-hidden="true"></i></button><input type="hidden" id="mtDateIso"></div></div>
+      <div class="vm-field"><label for="mtStart">Inicio</label><div class="vm-input-group vm-picker"><input type="time" id="mtStart" value="09:00" step="900"><button type="button" class="vm-input-btn" data-picker="mtStart" aria-label="Elegir hora de inicio"><i data-lucide="clock" width="18" height="18" aria-hidden="true"></i></button></div></div>
+      <div class="vm-field"><label for="mtEnd">Fin</label><div class="vm-input-group vm-picker"><input type="time" id="mtEnd" value="10:00" step="900" aria-describedby="mtEndE"><button type="button" class="vm-input-btn" data-picker="mtEnd" aria-label="Elegir hora de fin"><i data-lucide="clock" width="18" height="18" aria-hidden="true"></i></button></div><span class="vm-field-error" id="mtEndE" hidden><i data-lucide="circle-alert" width="14" height="14" aria-hidden="true"></i>Debe terminar después de iniciar</span></div>
+      <div class="vm-field" style="grid-column:1/-1"><label for="mtPlace">Lugar <span class="vm-optional">(opcional)</span></label><div class="vm-input-group"><span class="vm-addon icon"><i data-lucide="map-pin" width="16" height="16" aria-hidden="true"></i></span><input id="mtPlace" placeholder="Sala, nave o enlace de Teams"></div></div>
+      <div class="vm-field" style="grid-column:1/-1"><label for="mtPeople">Participantes</label><select id="mtPeople" data-vm-select multiple placeholder="Agrega personas"><option>Laura Méndez</option><option>Carlos Ruiz</option><option>Ana Torres</option><option>Jorge Pérez</option><option>María Sánchez</option></select></div>
+      <div class="vm-field" style="grid-column:1/-1"><label for="mtNotes">Notas <span class="vm-optional">(opcional)</span></label><textarea class="vm-input" id="mtNotes" rows="3" placeholder="Agenda o instrucciones"></textarea></div>
+    </form>
+  </div>
+  <footer class="vm-modal-foot"><button class="vm-btn vm-btn-secondary" type="button" data-vm-modal-close>Cancelar</button><button class="vm-btn vm-btn-primary" type="button" id="mtSave"><i data-lucide="check" width="18" height="18" aria-hidden="true"></i>Guardar evento</button></footer>
+</dialog>
+<dialog class="vm-modal vm-modal-lg" id="previewModal" aria-labelledby="pvT">
+  <header class="vm-modal-head"><div style="flex:1"><h3 id="pvT">Vista previa de OV-2026-0151</h3><p>Grupo Industrial Arteaga · 27/10/2026 · <span class="vm-badge is-warning">Por aprobar</span></p></div>
+    <button class="vm-btn vm-btn-ghost vm-btn-icon" type="button" data-vm-modal-close aria-label="Cerrar"><i data-lucide="x" width="18" height="18" aria-hidden="true"></i></button></header>
+  <div class="vm-modal-body vm-modal-scroll">
+    <div class="vm-grid"><table><thead><tr><th scope="col">Código</th><th scope="col">Descripción</th><th scope="col" class="num">Cant.</th><th scope="col" class="num">Precio</th><th scope="col" class="num">Importe</th></tr></thead><tbody>
+      <tr><td>MTR-2210</td><td>Motor eléctrico trifásico 5 HP</td><td class="num">4</td><td class="num">$18,450.00</td><td class="num">$70,110.00</td></tr>
+      <tr><td>VAR-0450</td><td>Variador de frecuencia 5 HP</td><td class="num">2</td><td class="num">$14,200.00</td><td class="num">$28,400.00</td></tr>
+      <tr><td>CNT-0120</td><td>Contactor magnético 32 A</td><td class="num">6</td><td class="num">$895.00</td><td class="num">$5,370.00</td></tr>
+      <tr><td>CBL-1030</td><td>Cable THW calibre 10 (m)</td><td class="num">300</td><td class="num">$18.50</td><td class="num">$5,550.00</td></tr>
+    </tbody></table></div>
+    <dl class="vm-dl" style="max-width:320px;margin-left:auto;margin-top:16px;font-variant-numeric:tabular-nums"><dt>Subtotal</dt><dd style="text-align:right">$113,120.00</dd><dt>Descuentos</dt><dd style="text-align:right">−$3,690.00</dd><dt>IVA 16 %</dt><dd style="text-align:right">$17,508.80</dd><dt><b>Total</b></dt><dd style="text-align:right"><b>$126,938.80</b></dd></dl>
+  </div>
+  <footer class="vm-modal-foot"><button class="vm-btn vm-btn-ghost" type="button" id="pvPrint"><i data-lucide="printer" width="18" height="18" aria-hidden="true"></i>Imprimir</button><span class="spacer"></span><button class="vm-btn vm-btn-secondary" type="button" data-vm-modal-close>Cerrar</button><button class="vm-btn vm-btn-primary" type="button" id="pvOpen"><i data-lucide="external-link" width="18" height="18" aria-hidden="true"></i>Abrir orden</button></footer>
+</dialog>
+<dialog class="vm-modal vm-drawer" id="otDrawer" aria-labelledby="otT">
+  <header class="vm-modal-head"><div style="flex:1"><h3 id="otT">OT-1042</h3><p>Cambio de rodamiento de la prensa 4 · <span class="vm-badge is-danger">Urgente</span></p></div>
+    <button class="vm-btn vm-btn-ghost vm-btn-icon" type="button" data-vm-modal-close aria-label="Cerrar"><i data-lucide="x" width="18" height="18" aria-hidden="true"></i></button></header>
+  <div class="vm-modal-body vm-modal-scroll">
+    <dl class="vm-dl"><dt>Equipo</dt><dd>Prensa hidráulica 4 · Nave A</dd><dt>Reportó</dt><dd>Jorge Pérez</dd><dt>Asignada a</dt><dd>María Sánchez</dd><dt>Compromiso</dt><dd>29/10/2026, 18:00</dd></dl>
+    <h4 style="margin:18px 0 10px;font:600 15px var(--vm-font)">Historial</h4>
+    <ol class="vm-stepper is-vertical" data-vm-animate aria-label="Historial de OT-1042">
+      <li class="is-done" style="--i:0"><span class="vm-step-dot"><i data-lucide="check" width="14" height="14" aria-hidden="true"></i></span><div class="vm-step-body"><span class="vm-step-title">Reporte de falla</span><span class="vm-step-meta"><i class="vm-step-av">JP</i>Jorge Pérez · 26 oct · 07:15</span></div></li>
+      <li class="is-done" style="--i:1"><span class="vm-step-dot"><i data-lucide="check" width="14" height="14" aria-hidden="true"></i></span><div class="vm-step-body"><span class="vm-step-title">Diagnóstico</span><span class="vm-step-meta"><i class="vm-step-av">MS</i>María Sánchez · 26 oct · 09:40</span></div></li>
+      <li class="is-current" style="--i:2" aria-current="step"><span class="vm-step-dot">3</span><div class="vm-step-body"><span class="vm-step-title">Reparación</span><span class="vm-step-meta"><i class="vm-step-av">MS</i>En curso</span></div></li>
+    </ol>
+    <div class="vm-field"><label for="otNote">Agregar nota</label><textarea class="vm-input" id="otNote" rows="3" placeholder="Qué se hizo o qué falta"></textarea></div>
+  </div>
+  <footer class="vm-modal-foot"><button class="vm-btn vm-btn-secondary" type="button" data-vm-modal-close>Cerrar</button><button class="vm-btn vm-btn-primary" type="button" id="otDone"><i data-lucide="check" width="18" height="18" aria-hidden="true"></i>Enviar a revisión</button></footer>
+</dialog>
+<dialog class="vm-modal" id="evModal" aria-labelledby="evT">
+  <header class="vm-modal-head"><div style="flex:1"><h3 id="evT"></h3><p id="evWhen"></p></div>
+    <button class="vm-btn vm-btn-ghost vm-btn-icon" type="button" data-vm-modal-close aria-label="Cerrar"><i data-lucide="x" width="18" height="18" aria-hidden="true"></i></button></header>
+  <div class="vm-modal-body"><dl class="vm-dl" id="evDl"></dl></div>
+  <footer class="vm-modal-foot"><button class="vm-btn vm-btn-ghost" type="button" id="evDel" style="color:var(--vm-danger-text)"><i data-lucide="trash-2" width="18" height="18" aria-hidden="true"></i>Eliminar</button><span class="spacer"></span><button class="vm-btn vm-btn-secondary" type="button" data-vm-modal-close>Cerrar</button></footer>
+</dialog>
+<div class="vm-toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<!-- Lucide 1.56.0 (ISC). En producción: /vimo/lib/lucide/1.56.0/lucide.min.js -->
+<script src="../lib/lucide/1.56.0/lucide.min.js"></script>
+<!-- ApexCharts 4.7.0 (MIT). En producción se carga desde el Hub: /vimo/lib/apexcharts/4.7.0/ -->
+<script src="../lib/apexcharts/4.7.0/apexcharts.min.js"></script>
+<!-- Tom Select 2.6.2 (Apache-2.0) -->
+<script src="../lib/tom-select/2.6.2/tom-select.complete.min.js"></script>
+<!-- signature_pad 5.1.4 (MIT) y SortableJS 1.15.7 (MIT). En producción: /vimo/lib/ -->
+<script src="../lib/signature_pad/5.1.4/signature_pad.umd.min.js"></script>
+<script src="../lib/sortablejs/1.15.7/Sortable.min.js"></script>
+<script>window.VM_CONFIG = { user: { name: 'Karen Gonzalez', no: 'No. 2057' }, loginUrl: '#estados', reauth: function(){ return Promise.resolve(true); } };</script>
+<script src="../vimo-ui.js"></script>
+<script src="../lib/tabulator/6.7.1/tabulator.min.js"></script>
+<script src="../vimo-grid.js"></script>
+<script src="../vimo-charts.js"></script>
+<script src="../vimo-agenda.js"></script>
+<script src="../vimo-plugins.js"></script>
+<script>
+(function(){
+  var root = document.documentElement;
+  var body = document.body;
+
+  var VmIcon = window.VmIcon;
+  var themeBtn = document.getElementById('themeBtn');
+  function isDark(){ var t = root.getAttribute('data-theme'); if (t) return t === 'dark'; return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches; }
+  function syncThemeLabel(){}
+
+  /* Menú en pantallas chicas */
+  var hamBtn = document.querySelector('[data-open-nav]');
+  function closeNav(){ body.classList.remove('nav-open'); hamBtn.setAttribute('aria-expanded','false'); }
+  hamBtn.addEventListener('click', function(){
+    var open = !body.classList.contains('nav-open');
+    body.classList.toggle('nav-open', open);
+    hamBtn.setAttribute('aria-expanded', String(open));
+  });
+  document.querySelector('[data-close-nav]').addEventListener('click', closeNav);
+  document.querySelectorAll('#nav a').forEach(function(a){ a.addEventListener('click', closeNav); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeNav(); });
+
+  /* Buscar sección */
+  var links = Array.prototype.slice.call(document.querySelectorAll('#nav a[href^="#"]:not(.brand)'));
+  document.getElementById('navSearch').addEventListener('input', function(e){
+    var q = e.target.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    links.forEach(function(a){
+      var t = a.textContent.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+      a.hidden = q && t.indexOf(q) === -1;
+    });
+  });
+  document.addEventListener('keydown', function(e){
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){ e.preventDefault(); document.getElementById('navSearch').focus(); }
+  });
+
+  /* Sección activa */
+  if ('IntersectionObserver' in window){
+    var map = {};
+    links.forEach(function(a){ map[a.getAttribute('href').slice(1)] = a; });
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting && map[en.target.id]){
+          links.forEach(function(a){ a.removeAttribute('aria-current'); });
+          map[en.target.id].setAttribute('aria-current','true');
+        }
+      });
+    }, { rootMargin:'-20% 0px -70% 0px' });
+    document.querySelectorAll('section.doc').forEach(function(s){ io.observe(s); });
+  }
+
+  /* Botón cargando */
+  var loadBtn = document.getElementById('loadBtn');
+  loadBtn.addEventListener('click', function(){
+    loadBtn.classList.add('is-loading'); loadBtn.setAttribute('aria-busy','true');
+    setTimeout(function(){ loadBtn.classList.remove('is-loading'); loadBtn.removeAttribute('aria-busy'); toast('Orden enviada a aprobación'); }, 1600);
+  });
+
+  /* Toast y confirmación: vimo-ui.js */
+  function toast(msg){ return VmToast.success(msg); }
+  document.getElementById('toastBtn').addEventListener('click', function(){ toast('Orden guardada'); });
+  window.vmConfirm = function(title, text, okLabel, cb, from){ VmConfirm({ title: title, message: text, confirmText: okLabel, from: from }).then(function(ok){ if (ok && cb) cb(); }); };
+  window.vmToast = toast;
+  document.querySelectorAll('[data-open-modal]').forEach(function(b){ b.addEventListener('click', function(){ window.vmConfirm('¿Eliminar la orden OV-0151?', 'Se borrarán sus partidas y su historial. No se puede deshacer.', 'Eliminar orden', function(){ toast('Orden eliminada'); }, b); }); });
+
+  /* ============ Gráficas: vimo-charts.js ============ */
+  var cssv = function(n){ return getComputedStyle(root).getPropertyValue(n).trim(); };
+  VmChart.create('#chLine', { type: 'line', categories: ['S37','S38','S39','S40','S41','S42','S43','S44'], unit: ' pzs/h', options: { yaxis: { min: 340 } },
+    series: [ { name: 'Línea 1', data: [386, 390, 395, 393, 399, 404, 408, 412] }, { name: 'Línea 2', data: [352, 355, 361, 368, 366, 372, 379, 384] } ] });
+  VmChart.create('#chColumn', { type: 'column', categories: ['Producción','Calidad','Almacén','Mantenimiento'], series: [ { name: 'Desviaciones', data: [7, 4, 3, 2] } ] });
+  VmChart.create('#chBar', { type: 'bar', categories: ['Falta de material','Cambio de modelo','Falla de herramental','Ajuste de calidad','Otros'], unit: ' h', options: { xaxis: { max: 16 } },
+    series: [ { name: 'Horas de paro', data: [14, 9, 6, 4, 3] } ] });
+  VmChart.create('#chDonut', { type: 'donut', categories: ['Dimensional','Apariencia','Documentación','Otros'], series: [45, 30, 15, 10], unit: ' %', total: 42 });
+  VmChart.create('#chStatus', { type: 'column', status: true, goal: 90, risk: 80, unit: ' %', categories: ['Producción','Almacén','Calidad','Mantenimiento'], series: [ { name: 'Cumplimiento', data: [96, 91, 84, 72] } ] });
+
+  /* Campos: vimo-ui.js */
+  /* Archivos y select con búsqueda: vimo-plugins.js */
+
+  /* ============ Calendario VIMO ============ */
+  var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  var DIAS = [['L','lunes'],['M','martes'],['M','miércoles'],['J','jueves'],['V','viernes'],['S','sábado'],['D','domingo']];
+  function iso(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function dmy(d){ return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(); }
+  function parseDmy(t){
+    var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec((t || '').trim()); if (!m) return null;
+    var d = new Date(+m[3], +m[2] - 1, +m[1]);
+    return (d.getMonth() === +m[2] - 1) ? d : null;
+  }
+  function sameDay(a, b){ return a && b && iso(a) === iso(b); }
+  function addDays(d, n){ var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function cap(t){ return t.charAt(0).toUpperCase() + t.slice(1); }
+
+  var VmCalendar = window.VmCalendar;
+
+  /* Calendario en línea */
+  var calOut = document.getElementById('calOut');
+  VmCalendar(document.getElementById('calInline'), {
+    events: ['2026-10-28', '2026-11-03', '2026-11-12'],
+    onSelect: function(d){ calOut.textContent = 'Elegiste el ' + DIAS[(d.getDay() + 6) % 7][1] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()] + ' de ' + d.getFullYear() + '.'; }
+  });
+
+  /* ============ Menú de acciones (VmMenu) ============ */
+  var VmMenu = window.VmMenu;
+  document.getElementById('menuDemo').addEventListener('click', function(){
+    VmMenu(this, { title: 'OV-2026-0151', subtitle: 'Por aprobar · Grupo Industrial Arteaga', items: [
+      { group: 'Documento' },
+      { label: 'Duplicar', icon: 'copy', kbd: 'D', onSelect: function(){ toast('Orden duplicada como OV-2026-0153'); } },
+      { label: 'Imprimir', icon: 'printer', kbd: 'P', onSelect: function(){ toast('Enviando a la impresora'); } },
+      { label: 'Descargar PDF', icon: 'file-down', onSelect: function(){ toast('Descargando OV-2026-0151.pdf'); } },
+      { group: 'Flujo' },
+      { label: 'Reasignar', icon: 'user-pen', disabled: true, reason: 'Sin permiso' },
+      { label: 'Enviar recordatorio', icon: 'send', onSelect: function(){ toast('Recordatorio enviado a Carlos Ruiz'); } },
+      { sep: true },
+      { label: 'Eliminar', icon: 'trash-2', danger: true, onSelect: function(){ window.vmConfirm('¿Eliminar la orden OV-2026-0151?', 'Se borrarán sus partidas y su historial. No se puede deshacer.', 'Eliminar orden', function(){ toast('Orden eliminada'); }); } }
+    ]});
+  });
+  document.getElementById('menuExport').addEventListener('click', function(){
+    VmMenu(this, { label: 'Exportar', items: [
+      { label: 'Excel (.xlsx)', icon: 'file-spreadsheet', onSelect: function(){ toast('Exportando a Excel'); } },
+      { label: 'CSV', icon: 'sheet', onSelect: function(){ toast('Exportando a CSV'); } },
+      { label: 'PDF', icon: 'file-text', onSelect: function(){ toast('Exportando a PDF'); } }
+    ]});
+  });
+
+  /* ============ Sin conexión y sesión: solo los botones de la demostración; lo demás es VmNet y VmSession ============ */
+  var goOff = document.getElementById('goOffline'), goOn = document.getElementById('goOnline');
+  goOff.addEventListener('click', function(){ VmNet.simulate(true); });
+  goOn.addEventListener('click', function(){ VmNet.simulate(false); });
+  document.addEventListener('vm:offline', function(){ goOff.disabled = true; goOn.disabled = false; });
+  document.addEventListener('vm:online', function(){ goOff.disabled = false; goOn.disabled = true; });
+  document.getElementById('offSave').addEventListener('click', function(){
+    if (!VmNet.isOnline()) VmNet.queue({ url: 'borrador' }).then(function(){ toast('Borrador guardado en este equipo'); });
+    else toast('Borrador guardado');
+  });
+  document.getElementById('offApprove').addEventListener('click', function(){ toast('Orden aprobada'); });
+  document.getElementById('sessWarnBtn').addEventListener('click', function(){ VmSession.warn(120); });
+  document.getElementById('sessEndBtn').addEventListener('click', function(){ VmSession.expire(); });
+  document.addEventListener('vm:signout', function(){ toast('Sesión cerrada'); });
+  document.addEventListener('vm:session-switch', function(){ toast('Volviendo al inicio de sesión'); });
+
+  /* ============ Animación al aparecer: stepper, estado vacío, progreso ============ */
+  var VmProgress = window.VmProgress;
+  document.querySelectorAll('[data-empty]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var a = b.dataset.empty;
+      if (a === 'crear') toast('Nueva orden de trabajo');
+      if (a === 'filtros') toast('Filtros quitados');
+      if (a === 'acceso') toast('Solicitud enviada a tu jefe directo');
+      if (a === 'reintentar'){ b.classList.add('is-loading'); b.setAttribute('aria-busy', 'true'); setTimeout(function(){ b.classList.remove('is-loading'); b.removeAttribute('aria-busy'); toast('Órdenes cargadas'); }, 1200); }
+    });
+  });
+
+  /* ============ Firma: vimo-plugins.js; aquí solo Confirmar firma ============ */
+  (function(){
+    var box = document.getElementById('sigBox'), done = document.getElementById('sigDone');
+    box.addEventListener('vm:signature', function(){ done.hidden = true; });
+    document.getElementById('sigOk').addEventListener('click', function(){
+      if (!VmSignature.validate('sigData')) return;
+      var txt = VmSignature.stamp(); done.querySelector('span').textContent = txt; done.hidden = false;
+      document.getElementById('sigDate').textContent = txt;
+      toast('Firma registrada');
+    });
+  })();
+
+  /* ============ Kanban: tarjetas de ejemplo ============ */
+  (function(){
+    var kb = document.getElementById('kanban'); if (!kb) return;
+    var PRI = { 'Urgente': 'is-danger', 'Alta': 'is-warning', 'Normal': 'is-neutral' };
+    [['OT-1045','Fuga de aire en compresor 2','Alta','JP','30 oct','Pendiente'], ['OT-1047','Calibrar báscula de embarque','Normal','AT','31 oct','Pendiente'],
+     ['OT-1049','Revisar sensor de puerta del horno 1','Normal','','3 nov','Pendiente'], ['OT-1042','Cambio de rodamiento de la prensa 4','Urgente','MS','29 oct','En proceso'],
+     ['OT-1040','Ajuste de troquel en línea 3','Alta','JP','29 oct','En proceso'], ['OT-1038','Cambio de banda transportadora L2','Alta','MS','28 oct','En revisión'],
+     ['OT-1031','Lubricación general de línea 1','Normal','JP','25 oct','Terminado'], ['OT-1029','Reemplazo de luminarias de la nave B','Normal','AT','24 oct','Terminado']].forEach(function(o){
+      var c = document.createElement('article'); c.className = 'vm-kanban-card'; c.dataset.id = o[0];
+      var row = document.createElement('div'); row.className = 'row';
+      var h = document.createElement('button'); h.type = 'button'; h.className = 'vm-drag-handle'; h.appendChild(VmIcon('grip-vertical', 18));
+      var id = document.createElement('span'); id.className = 'id'; id.textContent = o[0];
+      var pr = document.createElement('span'); pr.className = 'vm-badge ' + PRI[o[2]]; pr.style.marginLeft = 'auto'; pr.textContent = o[2];
+      row.append(h, id, pr);
+      var t = document.createElement('div'); t.className = 'ttl'; t.textContent = o[1];
+      var m = document.createElement('div'); m.className = 'meta';
+      var due = document.createElement('span'); due.append(VmIcon('calendar', 14), document.createTextNode(o[4])); m.appendChild(due);
+      if (o[3]){ var av = document.createElement('i'); av.className = 'vm-step-av'; av.textContent = o[3]; av.title = 'Asignada'; m.appendChild(av); }
+      c.append(row, t, m);
+      kb.querySelector('.vm-kanban-col[data-col="' + o[5] + '"] .vm-kanban-list').appendChild(c);
+    });
+    VmSortable.refresh(kb.querySelector('.vm-kanban-list'));
+  })();
+
+  /* Lista reordenable: vimo-plugins.js */
+
+  var VmModal = window.VmModal;
+  document.getElementById('pvPrint').addEventListener('click', function(){ toast('Enviando OV-2026-0151 a la impresora'); });
+  document.getElementById('pvOpen').addEventListener('click', function(){ VmModal.close('previewModal', true); toast('Abriendo OV-2026-0151'); });
+  document.getElementById('otDone').addEventListener('click', function(){ VmModal.close('otDrawer', true); toast('OT-1042 enviada a revisión'); });
+
+  /* ============ Formulario de evento ============ */
+  function pad2(n){ return String(n).padStart(2, '0'); }
+  function hm(min){ return pad2(Math.floor(min / 60)) + ':' + pad2(min % 60); }
+  var meet = document.getElementById('meetModal');
+  meet.addEventListener('vm:open', function(e){
+    var o = e.detail || {}, base = o.date || new Date();
+    var now = new Date(), startMin = o.start != null ? o.start : Math.min(20 * 60, (now.getHours() + 1) * 60);
+    document.getElementById('mtTitle').value = '';
+    document.getElementById('mtType').value = 'reunion';
+    document.getElementById('mtDate').value = dmy(base);
+    document.getElementById('mtDateIso').value = iso(base);
+    document.getElementById('mtStart').value = hm(startMin);
+    document.getElementById('mtEnd').value = hm(Math.min(23 * 60 + 45, o.end != null ? o.end : startMin + 60));
+    document.getElementById('mtPlace').value = '';
+    document.getElementById('mtNotes').value = '';
+    var ppl = document.getElementById('mtPeople'); if (ppl.tomselect) ppl.tomselect.clear(true);
+    ['mtTitleE', 'mtEndE'].forEach(function(id){ document.getElementById(id).hidden = true; });
+    ['mtTitle', 'mtEnd'].forEach(function(id){ document.getElementById(id).removeAttribute('aria-invalid'); });
+  });
+  document.getElementById('mtSave').addEventListener('click', function(){
+    var t = document.getElementById('mtTitle'), st = document.getElementById('mtStart'), en = document.getElementById('mtEnd');
+    var d = parseDmy(document.getElementById('mtDate').value) || new Date();
+    var okT = t.value.trim() !== '', okE = en.value > st.value;
+    t.setAttribute('aria-invalid', String(!okT)); document.getElementById('mtTitleE').hidden = okT;
+    en.setAttribute('aria-invalid', String(!okE)); document.getElementById('mtEndE').hidden = okE;
+    if (!okT){ t.focus(); return; } if (!okE){ en.focus(); return; }
+    var a = st.value.split(':'), b = en.value.split(':');
+    var s0 = new Date(d); s0.setHours(+a[0], +a[1], 0, 0);
+    var e0 = new Date(d); e0.setHours(+b[0], +b[1], 0, 0);
+    var ppl = document.getElementById('mtPeople');
+    var people = ppl.tomselect ? ppl.tomselect.getValue().join(', ') : '';
+    if (window.__agenda) window.__agenda.add({ title: t.value.trim(), type: document.getElementById('mtType').value, start: s0, end: e0, place: document.getElementById('mtPlace').value.trim(), people: people }, true);
+    VmModal.close('meetModal', true);
+    toast('Evento “' + t.value.trim() + '” guardado');
+  });
+
+  /* ============ Agenda: vimo-agenda.js con los eventos de ejemplo de la guía ============ */
+  (function(){
+    var today = new Date(); today.setHours(0,0,0,0);
+    var wk = new Date(today); wk.setDate(wk.getDate() - ((wk.getDay() + 6) % 7));
+    function at(o, h, m){ var d = addDays(wk, o); d.setHours(h, m || 0, 0, 0); return d; }
+    var evs = [];
+    for (var i = 0; i < 5; i++) evs.push({ title: 'Junta de arranque de turno', type: 'reunion', start: at(i, 8), end: at(i, 8, 30), place: 'Piso de producción' });
+    evs.push({ title: 'Revisión de OEE semanal', type: 'reunion', start: at(0, 10), end: at(0, 11, 30), place: 'Sala Bajío', people: 'Laura Méndez, Carlos Ruiz, Ana Torres' });
+    evs.push({ title: 'Auditoría de 5S, nave A', type: 'auditoria', start: at(1, 9), end: at(1, 12), place: 'Nave A', people: 'Comité de calidad' });
+    evs.push({ title: 'Llamada con Aceros del Bajío', type: 'reunion', start: at(1, 11), end: at(1, 12), place: 'Teams' });
+    evs.push({ title: 'Mantenimiento preventivo, prensa 4', type: 'mantto', start: at(2, 13), end: at(2, 17), place: 'Nave A', people: 'María Sánchez' });
+    evs.push({ title: 'Capacitación LOTO', type: 'capac', start: at(2, 15), end: at(2, 16, 30), place: 'Aula 2' });
+    evs.push({ title: 'Paro programado, línea 2', type: 'paro', start: at(3, 7), end: at(3, 9, 30), place: 'Línea 2' });
+    evs.push({ title: 'Comité de calidad', type: 'reunion', start: at(3, 16), end: at(3, 17), place: 'Sala Bajío' });
+    evs.push({ title: 'Auditoría de cliente: Grupo Industrial Arteaga', type: 'auditoria', start: at(4, 10), end: at(4, 12), place: 'Recepción' });
+    evs.push({ title: 'Capacitación de montacargas', type: 'capac', start: at(4, 14), end: at(4, 15, 30), place: 'Patio de maniobras' });
+    evs.push({ title: 'Inventario cíclico de almacén', type: 'mantto', allDay: true, start: at(2, 0), end: at(2, 23, 59), place: 'Almacén general' });
+    evs.push({ title: 'Auditoría ISO 9001', type: 'auditoria', allDay: true, start: at(8, 0), end: at(8, 23, 59) });
+    evs.push({ title: 'Paro programado, línea 1', type: 'paro', start: at(-4, 6), end: at(-4, 10), place: 'Línea 1' });
+    evs.push({ title: 'Comité de seguridad', type: 'reunion', start: at(-3, 12), end: at(-3, 13) });
+    evs.push({ title: 'Revisión de OEE semanal', type: 'reunion', start: at(7, 10), end: at(7, 11, 30), place: 'Sala Bajío' });
+    evs.push({ title: 'Mantenimiento de compresores', type: 'mantto', start: at(9, 8), end: at(9, 12), place: 'Cuarto de máquinas' });
+    evs.push({ title: 'Capacitación 5S', type: 'capac', start: at(10, 9), end: at(10, 10) });
+    var agenda = window.__agenda = VmAgenda.init('#agendaRoot', { view: 'week', hourStart: 6, hourEnd: 21, events: evs,
+      onCreate: function(a, b, from, x){ VmModal.open('meetModal', from, { date: x.date, start: x.start, end: x.end }); },
+      onEventClick: function(e, from){
+        document.getElementById('evT').textContent = e.title;
+        document.getElementById('evWhen').textContent = cap(DIAS[(e.start.getDay() + 6) % 7][1] + ' ' + e.start.getDate() + ' de ' + MESES[e.start.getMonth()]) + ' · ' + (e.allDay ? 'Todo el día' : pad2(e.start.getHours()) + ':' + pad2(e.start.getMinutes()) + ' – ' + pad2(e.end.getHours()) + ':' + pad2(e.end.getMinutes()));
+        var dl = document.getElementById('evDl'); dl.replaceChildren();
+        [['Tipo', VmAgenda.typeName(e.type)], ['Lugar', e.place], ['Participantes', e.people]].forEach(function(r){
+          if (!r[1]) return; var dt = document.createElement('dt'); dt.textContent = r[0]; var dd = document.createElement('dd'); dd.textContent = r[1]; dl.append(dt, dd); });
+        document.getElementById('evDel').onclick = function(){
+          VmModal.close('evModal', true);
+          window.vmConfirm('¿Eliminar “' + e.title + '”?', 'Se quitará del calendario y se avisará a los participantes.', 'Eliminar evento', function(){ agenda.remove(e.id); toast('Evento eliminado'); });
+        };
+        VmModal.open('evModal', from);
+      } });
+  })();
+})();
+</script>
+<!-- ApexGrid 3.5.0 (licencia dual). En producción: /vimo/lib/apexgrid/3.5.0/ -->
+<script>
+(function(){
+  var estados = ['Borrador', 'Por aprobar', 'Aprobada', 'Facturada', 'Pagada', 'Cancelada'];
+  var clientes = ['Distribuidora del Bajío','Grupo Industrial Arteaga','Ferretería La Esperanza','Comercializadora Norte','Alimentos San Rafael','Talleres Hernández','Constructora Peña Alta','Papelería Moderna','Logística Express del Centro','Refaccionaria Ortiz'];
+  var vendedores = ['Laura Méndez','Carlos Ruiz','Ana Torres'];
+  var filas = [];
+  for (var i = 0; i < 60; i++){
+    var d = new Date(2026, 9, 27 - Math.floor(i / 2));
+    filas.push({ id: i + 1, folio: 'OV-2026-' + String(152 - i).padStart(4, '0'), cliente: clientes[(i * 7) % clientes.length],
+      fecha: d.toLocaleDateString('es-MX', { day:'2-digit', month:'2-digit', year:'numeric' }), vendedor: vendedores[i % 3],
+      estado: estados[(i * 5 + 1) % estados.length], total: Math.round(((i * 7919) % 340000 + 4200) * 100) / 100 });
+  }
+  var grid = VmGrid.create('#gridOrdenes', { data: filas, labelKey: 'folio', pageSize: 10, pageSizes: [10, 25, 50], selection: true, fileName: 'ordenes',
+    columns: [
+      { key:'folio', headerText:'Folio', pinned:'start', width:'140px' },
+      { key:'cliente', headerText:'Cliente', width:'220px' },
+      { key:'fecha', headerText:'Fecha', width:'120px', filter:false },
+      { key:'estado', headerText:'Estado', width:'140px', type:'status' },
+      { key:'total', headerText:'Total (MXN)', type:'currency', width:'150px' },
+      { key:'id', headerText:'Acciones', pinned:'end', width:'168px', actions: [
+        { icon:'eye', label:'Ver', action:'view' },
+        { icon:'pencil', label:'Editar', action:'edit' },
+        { icon:'trash-2', label:'Eliminar', action:'delete', variant:'danger', confirm:'¿Eliminar la orden {folio}?', confirmText:'Se borrarán sus partidas y su historial. No se puede deshacer.', confirmOk:'Eliminar orden' },
+        { icon:'ellipsis-vertical', label:'Más acciones de', menuSubtitle:'{estado} · {cliente}', menu: [
+          { label:'Duplicar', icon:'copy', action:'duplicate' }, { label:'Imprimir', icon:'printer', action:'print' },
+          { label:'Descargar PDF', icon:'file-down', action:'pdf' }, { label:'Reasignar', icon:'user-pen', disabled:true, reason:'Sin permiso' } ] } ] }
+    ] });
+  grid.el.addEventListener('vm:grid-action', function(e){
+    var a = e.detail.action, f = e.detail.row.folio;
+    if (a === 'view') window.vmToast('Abriendo ' + f);
+    if (a === 'edit') window.vmToast('Editando ' + f);
+    if (a === 'duplicate') window.vmToast('Orden ' + f + ' duplicada');
+    if (a === 'print') window.vmToast('Enviando ' + f + ' a la impresora');
+    if (a === 'pdf') window.vmToast('Descargando ' + f + '.pdf');
+    if (a === 'delete'){ filas = filas.filter(function(r){ return r.id !== e.detail.id; }); grid.data = filas; window.vmToast('Orden ' + f + ' eliminada'); }
+  });
+  VmGrid.chips(grid, { bar: '#gridFilters', noun: 'órdenes',
+    fields: { estado: { label: 'Estado', values: estados }, vendedor: { label: 'Vendedor', values: vendedores, icon: 'user' } },
+    custom: { periodo: { label: 'Fecha', options: [{ value: 'Últimos 7 días', icon: 'calendar', test: function(r){ var p = r.fecha.split('/').map(Number); return new Date(p[2], p[1] - 1, p[0]) >= new Date(2026, 9, 21); } }] } },
+    initial: [{ campo: 'vendedor', valor: 'Laura Méndez' }] });
+  window.__vmGridReady = true;
+})();
+</script>
+<script>
+setTimeout(function(){
+  if (!window.__vmGridReady){
+    var g = document.getElementById('gridOrdenes'); if (g) g.hidden = true;
+    var f = document.getElementById('gridFallback'); if (f) f.hidden = false;
+  }
+}, 15000);
+</script>
+<script>
+/* Demostración: lo que pasa al enviar (se queda también en la guía con VIMO) */
+(function(){
+  function say(m){ (window.vmToast || function(){})(m); }
+  document.getElementById('esumForm').addEventListener('submit', function(e){ e.preventDefault(); say('Proveedor guardado'); });
+  document.getElementById('kpForm').addEventListener('submit', function(e){ e.preventDefault(); say('Captura enviada'); });
+})();
+</script>
+<script>
+/* Demostración de la guía: simula la subida de cada archivo para ver el progreso y «Subido».
+   En un sistema real basta con data-vm-upload="/ruta" en la zona (o VmFiles.status desde el código que sube). */
+(function () {
+  var z = document.getElementById('dz'); if (!z) return;
+  var vistos = new Set();
+  z.addEventListener('vm:files', function (e) {
+    e.detail.files.forEach(function (f) {
+      if (vistos.has(f)) return; vistos.add(f);
+      var p = 0, id = setInterval(function () {
+        p = Math.min(100, p + 20 + Math.round(Math.random() * 15));
+        if (p < 100) VmFiles.status(z, f, 'uploading', p); else { clearInterval(id); VmFiles.status(z, f, 'done', 100); }
+      }, 250);
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Órdenes de compra · Pantalla modelo · VIMO</title>
+<link rel="icon" href="../img/vimo-favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../img/vimo-icono-oscuro.svg">
+<link rel="stylesheet" href="../fonts/vimo-fonts.css">
+<link rel="stylesheet" href="../vimo-template.css">
+<style>
+  .ej-2col{ display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:var(--vm-space-5); align-items:start; }
+  .ej-stack{ display:flex; flex-direction:column; gap:var(--vm-space-5); min-width:0; }
+  .ej-aside{ position:sticky; top:88px; }
+  .ej-kpis{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:var(--vm-space-4); }
+  .ej-cards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:var(--vm-space-4); }
+  .ej-toolbar{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--vm-space-3); margin:var(--vm-space-4) 0; }
+  .ej-sec{ display:flex; align-items:center; gap:var(--vm-space-2); margin:0 0 var(--vm-space-4); font:600 16px/1.3 var(--vm-font-display); color:var(--vm-text); }
+  .ej-sec .ej-num{ display:inline-grid; place-items:center; width:26px; height:26px; border-radius:var(--vm-radius-pill); background:var(--vm-mist); color:var(--vm-action); font-size:13px; }
+  .ej-muted{ color:var(--vm-text-muted); font-size:13px; }
+  .ej-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; }
+  .ej-list li{ display:flex; align-items:center; gap:var(--vm-space-3); padding:var(--vm-space-3) 0; border-top:1px solid var(--vm-border-soft); }
+  .ej-list li:first-child{ border-top:0; }
+  .ej-list a{ color:var(--vm-text); font-weight:600; text-decoration:none; }
+  .ej-list a:hover{ text-decoration:underline; }
+  .ej-dep{ display:flex; align-items:center; gap:var(--vm-space-3); }
+  .ej-dep .ej-ico{ display:grid; place-items:center; width:40px; height:40px; border-radius:var(--vm-radius); background:color-mix(in srgb, var(--dc) 14%, var(--vm-surface)); color:var(--dc); flex:0 0 auto; }
+  .ej-hello h1{ margin:0; font:700 26px/1.2 var(--vm-font-display); color:var(--vm-text); }
+  .ej-hello p{ margin:6px 0 0; color:var(--vm-text-2); }
+  @media (max-width:1024px){ .ej-2col{ grid-template-columns:1fr; } .ej-aside{ position:static; } }
+</style>
+</head>
+<!-- Pantalla modelo de la guía de VIMO (Patrones de pantalla). Generada por vimo-pruebas/_herramientas/pantallas-modelo.py:
+     no se edita a mano. Datos de ejemplo. -->
+<body class="vm-body">
+<a class="vm-skip" href="#contenido">Saltar al contenido</a>
+<div class="vm-scrim"></div>
+
+<aside id="vm-nav" class="vm-nav" aria-label="Menú de Órdenes de compra">
+  <div class="vm-nav-head">
+    <a class="vm-brand" href="ejemplo-home.html" data-vm-hub-link aria-label="VIMO, ir al inicio">
+      <svg class="vm-brand-mark" viewBox="1117.5 47.5 334 334" aria-hidden="true" focusable="false"><g stroke-width="0"><path style="fill:var(--vm-logo-cian);stroke:var(--vm-logo-cian)" stroke-width="14" stroke-linejoin="round" d="M1165.4 313.8A155.1 155.1 0 0 1 1382.6 94.3L1362.1 117.2A124.4 124.4 0 0 0 1188.1 293.1Z"/><path style="fill:var(--vm-logo-azul);stroke:var(--vm-logo-azul)" stroke-width="14" stroke-linejoin="round" d="M1405.7 117.7A155.1 155.1 0 0 1 1189.2 336.9L1209.2 313.5A124.4 124.4 0 0 0 1382.6 138.0Z"/><rect fill="currentColor" stroke="currentColor" x="1216" y="216" width="37" height="60" rx="6"/><rect fill="currentColor" stroke="currentColor" x="1266" y="184" width="37" height="92" rx="6"/><rect fill="currentColor" stroke="currentColor" x="1316" y="154" width="37" height="122" rx="6"/></g></svg>
+      <svg class="vm-brand-word" viewBox="282 46 1176 338" aria-hidden="true" focusable="false"><g stroke-width="0"><path fill="currentColor" stroke="currentColor" d="M323.9 72.0L364.7 72.0A24 24 0 0 1 387.0 87.2L450.1 246.2A8 8 0 0 0 464.9 246.2L528.0 87.2A24 24 0 0 1 550.3 72.0L591.1 72.0A24 24 0 0 1 613.2 105.2L512.6 348.0A26 26 0 0 1 488.6 364.0L426.4 364.0A26 26 0 0 1 402.4 348.0L301.8 105.2A24 24 0 0 1 323.9 72.0Z"/><path fill="currentColor" stroke="currentColor" d="M656.0 72.0L694.0 72.0A24 24 0 0 1 718.0 96.0L718.0 340.0A24 24 0 0 1 694.0 364.0L656.0 364.0A24 24 0 0 1 632.0 340.0L632.0 96.0A24 24 0 0 1 656.0 72.0Z"/><path fill="currentColor" stroke="currentColor" d="M748.0 340.0L748.0 96.0A24 24 0 0 1 772.0 72.0L824.0 72.0A14 14 0 0 1 835.7 78.3L916.3 200.5A8 8 0 0 0 929.7 200.5L1010.3 78.3A14 14 0 0 1 1022.0 72.0L1074.0 72.0A24 24 0 0 1 1098.0 96.0L1098.0 340.0A24 24 0 0 1 1074.0 364.0L1038.0 364.0A24 24 0 0 1 1014.0 340.0L1014.0 233.8A6 6 0 0 0 1003.0 230.4L949.2 310.9A16 16 0 0 1 935.9 318.0L910.1 318.0A16 16 0 0 1 896.8 310.9L843.0 230.4A6 6 0 0 0 832.0 233.8L832.0 340.0A24 24 0 0 1 808.0 364.0L772.0 364.0A24 24 0 0 1 748.0 340.0Z"/><path style="fill:var(--vm-logo-cian);stroke:var(--vm-logo-cian)" stroke-width="14" stroke-linejoin="round" d="M1165.4 313.8A155.1 155.1 0 0 1 1382.6 94.3L1362.1 117.2A124.4 124.4 0 0 0 1188.1 293.1Z"/><path style="fill:var(--vm-logo-azul);stroke:var(--vm-logo-azul)" stroke-width="14" stroke-linejoin="round" d="M1405.7 117.7A155.1 155.1 0 0 1 1189.2 336.9L1209.2 313.5A124.4 124.4 0 0 0 1382.6 138.0Z"/><rect fill="currentColor" stroke="currentColor" x="1216" y="216" width="37" height="60" rx="6"/><rect fill="currentColor" stroke="currentColor" x="1266" y="184" width="37" height="92" rx="6"/><rect fill="currentColor" stroke="currentColor" x="1316" y="154" width="37" height="122" rx="6"/></g></svg>
+    </a>
+    <button class="vm-nav-toggle" type="button" data-vm-nav-toggle><i data-lucide="menu" width="20" height="20" aria-hidden="true"></i></button>
+  </div>
+  <nav class="vm-nav-list" aria-label="Módulos">
+    <div class="vm-nav-lbl">SCM</div>
+    <a class="vm-nav-item" href="ejemplo-tablero.html" data-vm-bottom><i data-lucide="trending-up" width="20" height="20" aria-hidden="true"></i><span class="vm-nav-txt">Tablero</span></a>
+    <a class="vm-nav-item" href="ejemplo-lista.html" aria-current="page" data-vm-bottom><i data-lucide="package" width="20" height="20" aria-hidden="true"></i><span class="vm-nav-txt">Órdenes de compra</span><span class="vm-nav-cnt" aria-label="4 por aprobar">4</span></a>
+    <a class="vm-nav-item" href="ejemplo-captura.html" data-vm-bottom><i data-lucide="plus" width="20" height="20" aria-hidden="true"></i><span class="vm-nav-txt">Nueva orden</span></a>
+    <div class="vm-nav-sep" role="separator"></div>
+    <div class="vm-nav-lbl">General</div>
+    <a class="vm-nav-item" href="ejemplo-home.html"><i data-lucide="house" width="20" height="20" aria-hidden="true"></i><span class="vm-nav-txt">Inicio de VIMO</span></a>
+    <a class="vm-nav-item" href="index.html#patrones"><i data-lucide="file-text" width="20" height="20" aria-hidden="true"></i><span class="vm-nav-txt">Guía de componentes</span></a>
+  </nav>
+  <div class="vm-nav-foot">VIMO v1.0 · pantalla modelo</div>
+</aside>
+
+<div class="vm-shell">
+  <header class="vm-top">
+    <button class="vm-btn vm-btn-ghost vm-btn-icon vm-top-ham" type="button" data-vm-nav-toggle><i data-lucide="menu" width="20" height="20" aria-hidden="true"></i></button>
+    <div class="vm-top-app">
+      <span class="vm-top-ico" aria-hidden="true"><i data-lucide="package" width="20" height="20" aria-hidden="true"></i></span>
+      <div class="vm-top-title"><b>Órdenes de compra</b><small>SCM</small></div>
+    </div>
+    <label class="vm-top-search">
+      <i data-lucide="search" width="16" height="16" stroke-width="2" aria-hidden="true"></i>
+      <span class="vm-sr-only">Buscar en Órdenes de compra</span>
+      <input type="search" placeholder="Buscar folio, proveedor o artículo…" autocomplete="off">
+      <kbd>Ctrl K</kbd>
+    </label>
+    <div class="vm-top-tools">
+      <label class="vm-switch"><input type="checkbox" data-vm-planta><span class="trk"></span>Modo planta</label>
+      <button class="vm-btn vm-btn-ghost vm-btn-icon vm-tip" type="button" data-vm-theme></button>
+      <button class="vm-btn vm-btn-ghost vm-btn-icon vm-tip" type="button" data-vm-ntf aria-controls="ntfPanel" data-vm-tip="Notificaciones" aria-haspopup="dialog" aria-expanded="false" aria-label="Notificaciones, 2 sin leer"><i data-lucide="bell" width="20" height="20" aria-hidden="true"></i><span class="vm-count">2</span></button>
+      <button class="vm-me" type="button" aria-haspopup="menu" aria-expanded="false"><i class="vm-av">AT</i><span class="vm-me-name">Ana Torres<small>No. 1001</small></span><i data-lucide="chevron-down" width="16" height="16" stroke-width="2" aria-hidden="true"></i></button>
+    </div>
+  </header>
+
+  <main class="vm-main" id="contenido">
+    <div class="vm-page-head">
+      <div>
+        <ol class="vm-breadcrumb" aria-label="Ruta"><li><a href="ejemplo-home.html">SCM</a></li><li><span aria-current="page">Órdenes de compra</span></li></ol>
+        <h1 class="vm-page-title">Órdenes de compra</h1>
+      </div>
+      <div class="vm-page-actions">
+        <button class="vm-btn vm-btn-secondary" type="button"><i data-lucide="download" width="18" height="18" aria-hidden="true"></i>Exportar</button>
+        <a class="vm-btn vm-btn-primary" href="ejemplo-captura.html"><i data-lucide="plus" width="18" height="18" aria-hidden="true"></i>Nueva orden</a>
+      </div>
+    </div>
+
+    <div class="vm-tabs" role="tablist" aria-label="Vistas guardadas" data-vm-tabs>
+      <button class="vm-tab" role="tab" aria-selected="true" aria-controls="vista" id="v1" type="button">Todas <span class="vm-count">18</span></button>
+      <button class="vm-tab" role="tab" aria-selected="false" aria-controls="vista" id="v2" tabindex="-1" type="button">Por aprobar <span class="vm-count">4</span></button>
+      <button class="vm-tab" role="tab" aria-selected="false" aria-controls="vista" id="v3" tabindex="-1" type="button">Recibidas</button>
+      <button class="vm-tab" role="tab" aria-selected="false" aria-controls="vista" id="v4" tabindex="-1" type="button">Canceladas</button>
+    </div>
+    <div class="vm-tab-panel" role="tabpanel" id="vista" aria-labelledby="v1">
+      <div class="vm-filterbar" aria-label="Filtros activos" role="group">
+        <div class="vm-chips">
+          <span class="vm-chip">Fecha: <b>noviembre 2026</b><button type="button" aria-label="Quitar filtro de fecha"><i data-lucide="x" width="14" height="14" aria-hidden="true"></i></button></span>
+          <span class="vm-chip">Planta: <b>Querétaro</b><button type="button" aria-label="Quitar filtro de planta"><i data-lucide="x" width="14" height="14" aria-hidden="true"></i></button></span>
+        </div>
+        <button class="vm-btn vm-btn-secondary vm-btn-sm" type="button" aria-haspopup="menu" aria-expanded="false"><i data-lucide="list-filter" width="16" height="16" aria-hidden="true"></i>Agregar filtro</button>
+        <button class="vm-btn vm-btn-ghost vm-btn-sm" type="button">Limpiar filtros</button>
+        <span class="vm-filter-count" aria-live="polite">8 de 18 órdenes</span>
+      </div>
+
+      <div class="vm-grid is-stack is-sticky" role="region" aria-labelledby="tOrd" tabindex="0"><table>
+        <caption id="tOrd" class="vm-sr-only">Órdenes de compra de noviembre 2026 en Querétaro</caption>
+        <thead><tr><th scope="col">Folio</th><th scope="col">Proveedor</th><th scope="col">Solicitó</th><th scope="col">Fecha</th><th scope="col">Estado</th><th scope="col" class="num">Importe</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Folio"><a href="ejemplo-detalle.html">OC-2026-0418</a></td><td data-label="Proveedor">Suministros Eléctricos del Bajío</td><td data-label="Solicitó">Carlos Ruiz</td><td data-label="Fecha">18/11/2026</td><td data-label="Estado"><span class="vm-badge is-warning">Por aprobar</span></td><td class="num" data-label="Importe">$124,781.20</td></tr>
+          <tr><td data-label="Folio"><a href="ejemplo-detalle.html">OC-2026-0417</a></td><td data-label="Proveedor">Aceros del Norte</td><td data-label="Solicitó">Laura Méndez</td><td data-label="Fecha">18/11/2026</td><td data-label="Estado"><span class="vm-badge is-warning">Por aprobar</span></td><td class="num" data-label="Importe">$86,240.00</td></tr>
+          <tr><td data-label="Folio"><a href="ejemplo-detalle.html">OC-2026-0415</a></td><td data-label="Proveedor">Herramientas Monterrey</td><td data-label="Solicitó">Jorge Pérez</td><td data-label="Fecha">17/11/2026</td><td data-label="Estado"><span class="vm-badge is-info">En proceso</span></td><td class="num" data-label="Importe">$12,905.50</td></tr>
+          <tr><td data-label="Folio"><a href="ejemplo-detalle.html">OC-2026-0412</a></td><td data-label="Proveedor">Plásticos Querétaro</td><td data-label="Solicitó">María Sánchez</td><td data-label="Fecha">15/11/2026</td><td data-label="Estado"><span class="vm-badge is-warning">Por aprobar</span></td><td class="num" data-label="Importe">$43,118.00</td></tr>
+          <tr><td data-label="Folio"><a href="ejemplo-detalle.html">OC-2026-0410</a></td><td data-label="Proveedor">Grupo Industrial Arteaga</td><td data-label="Solicitó">Carlos Ruiz</td><td data-label="Fecha">14/11/2026</td><td data-label="Estado"><span class="vm-badge is-info">En proceso</span></td><td class="num" data-label="Importe">$208,450.00</td></tr>
+          <tr><td data-label="Folio"><a href="ejemplo-detalle.html">OC-2026-0409</a></td><td data-label="Proveedor">Papelería Corporativa</td><td data-label="Solicitó">Ana Torres</td><td data-label="Fecha">13/11/2026</td><td data-label="Estado"><span class="vm-badge is-success">Recibida</span></td><td class="num" data-label="Importe">$3,870.40</td></tr>
+          <tr><td data-label="Folio"><a href="ejemplo-detalle.html">OC-2026-0406</a></td><td data-label="Proveedor">Aceros del Norte</td><td data-label="Solicitó">Jorge Pérez</td><td data-label="Fecha">11/11/2026</td><td data-label="Estado"><span class="vm-badge is-warning">Por aprobar</span></td><td class="num" data-label="Importe">$57,600.00</td></tr>
+          <tr><td data-label="Folio"><a href="ejemplo-detalle.html">OC-2026-0401</a></td><td data-label="Proveedor">Transportes Ruiz</td><td data-label="Solicitó">Laura Méndez</td><td data-label="Fecha">07/11/2026</td><td data-label="Estado"><span class="vm-badge is-danger">Cancelada</span></td><td class="num" data-label="Importe">$9,280.00</td></tr>
+        </tbody>
+      </table></div>
+      <p class="ej-muted">El folio abre el detalle. Exportar descarga lo que ves: 8 órdenes con los filtros activos.</p>
+    </div>
+  </main>
+</div>
+
+<div class="vm-ntf-panel" id="ntfPanel" role="dialog" aria-labelledby="ntfT" hidden>
+  <div class="vm-ntf-head"><h2 id="ntfT">Notificaciones</h2><button class="vm-btn vm-btn-ghost vm-btn-sm" type="button" data-vm-ntf-read>Marcar todo como leído</button></div>
+  <div class="vm-ntf-list">
+    <a class="vm-ntf is-unread" href="ejemplo-detalle.html"><span class="vm-ntf-ic"><i data-lucide="file-text" width="18" height="18" aria-hidden="true"></i></span><span class="vm-ntf-body"><span class="vm-ntf-title">OC-2026-0418 espera tu aprobación</span><p class="vm-ntf-text">Carlos Ruiz la envió hace 2 horas.</p></span></a>
+    <a class="vm-ntf is-unread" href="ejemplo-home.html"><span class="vm-ntf-ic"><i data-lucide="megaphone" width="18" height="18" aria-hidden="true"></i></span><span class="vm-ntf-body"><span class="vm-ntf-title">Nuevo comunicado de SCM</span><p class="vm-ntf-text">Cambia el horario de recepción en almacén.</p></span></a>
+    <a class="vm-ntf" href="ejemplo-lista.html"><span class="vm-ntf-ic"><i data-lucide="circle-check" width="18" height="18" aria-hidden="true"></i></span><span class="vm-ntf-body"><span class="vm-ntf-title">OC-2026-0409 fue recibida</span><p class="vm-ntf-text">Almacén registró la entrada completa.</p></span></a>
+  </div>
+</div>
+<script src="../lib/lucide/1.56.0/lucide.min.js"></script>
+<script>window.VM_CONFIG = { hubUrl: 'ejemplo-home.html', user: { name: 'Ana Torres', no: 'No. 1001', initials: 'AT' } };</script>
+<script src="../vimo-ui.js"></script>
+
+</body>
+</html>
