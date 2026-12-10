@@ -1,0 +1,9 @@
+{
+  "name": "meax-style",
+  "description": "Le da a un sistema MEAX (Blazor o MVC, .NET 8+) la vista de VIMO: lee el estilo que tiene hoy (MEAX ON v2, Bootstrap, CSS propio), lo cambia por la librería VIMO copiada en el proyecto (tokens, componentes Vm*, Inter, Lucide) y reacomoda cada pantalla a su patrón sin tocar la lógica. Sólo diseño.",
+  "author": {
+    "name": "Fabian Gonzalez",
+    "email": "elfabigs03@gmail.com"
+  },
+  "keywords": ["vimo", "diseno", "estilo", "blazor", "mvc", "meax", "ui"]
+}

@@ -1,0 +1,2 @@
+VIMO 1.0
+fuente: repo Vimo 9656198 2026-12-10

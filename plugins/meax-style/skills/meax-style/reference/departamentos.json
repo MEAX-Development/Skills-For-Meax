@@ -1,0 +1,115 @@
+{
+    "nota":  "Generado por scripts/Update-DesdeVimo.ps1 desde DepartamentosHub.cs de VIMO. No editar a mano.",
+    "departamentos":  [
+                          {
+                              "clave":  "calidad",
+                              "nombre":  {
+                                             "es":  "Calidad",
+                                             "en":  "Quality",
+                                             "ja":  "品質"
+                                         },
+                              "color":  "var(--vm-chart-2)",
+                              "icono":  "d_qa",
+                              "svg":  "\u003cpath d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z\"/\u003e\u003cpath d=\"m16 9-5.5 5.5L8 12\"/\u003e"
+                          },
+                          {
+                              "clave":  "rh",
+                              "nombre":  {
+                                             "es":  "Recursos Humanos",
+                                             "en":  "Human Resources",
+                                             "ja":  "人事"
+                                         },
+                              "color":  "var(--vm-chart-5)",
+                              "icono":  "d_hr",
+                              "svg":  "\u003cpath d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/\u003e\u003cpath d=\"M16 3.128a4 4 0 0 1 0 7.744\"/\u003e\u003cpath d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/\u003e\u003ccircle cx=\"9\" cy=\"7\" r=\"4\"/\u003e"
+                          },
+                          {
+                              "clave":  "produccion",
+                              "nombre":  {
+                                             "es":  "Producción",
+                                             "en":  "Production",
+                                             "ja":  "製造"
+                                         },
+                              "color":  "var(--vm-chart-6)",
+                              "icono":  "d_fac",
+                              "svg":  "\u003cpath d=\"M12 16h.01\"/\u003e\u003cpath d=\"M16 16h.01\"/\u003e\u003cpath d=\"M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z\"/\u003e\u003cpath d=\"M8 16h.01\"/\u003e"
+                          },
+                          {
+                              "clave":  "ventas",
+                              "nombre":  {
+                                             "es":  "Ventas",
+                                             "en":  "Sales",
+                                             "ja":  "営業"
+                                         },
+                              "color":  "var(--vm-warning)",
+                              "icono":  "d_sales",
+                              "svg":  "\u003cpath d=\"M16 7h6v6\"/\u003e\u003cpath d=\"m22 7-8.5 8.5-5-5L2 17\"/\u003e"
+                          },
+                          {
+                              "clave":  "compras",
+                              "nombre":  {
+                                             "es":  "Compras",
+                                             "en":  "Purchasing",
+                                             "ja":  "購買"
+                                         },
+                              "color":  "var(--vm-chart-3)",
+                              "icono":  "d_buy",
+                              "svg":  "\u003cpath d=\"m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18\"/\u003e\u003cpath d=\"M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25\"/\u003e\u003ccircle cx=\"18\" cy=\"20\" r=\"2\"/\u003e\u003ccircle cx=\"8\" cy=\"20\" r=\"2\"/\u003e"
+                          },
+                          {
+                              "clave":  "finanzas",
+                              "nombre":  {
+                                             "es":  "Finanzas",
+                                             "en":  "Finance",
+                                             "ja":  "財務"
+                                         },
+                              "color":  "var(--vm-chart-4)",
+                              "icono":  "d_fin",
+                              "svg":  "\u003cpath d=\"M10 18v-7\"/\u003e\u003cpath d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\"/\u003e\u003cpath d=\"M14 18v-7\"/\u003e\u003cpath d=\"M18 18v-7\"/\u003e\u003cpath d=\"M3 22h18\"/\u003e\u003cpath d=\"M6 18v-7\"/\u003e"
+                          },
+                          {
+                              "clave":  "ingenieria",
+                              "nombre":  {
+                                             "es":  "Ingeniería",
+                                             "en":  "Engineering",
+                                             "ja":  "エンジニアリング"
+                                         },
+                              "color":  "var(--vm-chart-1)",
+                              "icono":  "d_eng",
+                              "svg":  "\u003cpath d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z\"/\u003e"
+                          },
+                          {
+                              "clave":  "it",
+                              "nombre":  {
+                                             "es":  "Tecnología (IT)",
+                                             "en":  "Technology (IT)",
+                                             "ja":  "テクノロジー (IT)"
+                                         },
+                              "color":  "var(--vm-sky)",
+                              "icono":  "d_it",
+                              "svg":  "\u003crect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/\u003e\u003cline x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"/\u003e\u003cline x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"/\u003e"
+                          },
+                          {
+                              "clave":  "legal",
+                              "nombre":  {
+                                             "es":  "Legal",
+                                             "en":  "Legal",
+                                             "ja":  "法務"
+                                         },
+                              "color":  "var(--vm-text-muted)",
+                              "icono":  "d_legal",
+                              "svg":  "\u003cpath d=\"M12 3v18\"/\u003e\u003cpath d=\"m19 8 3 8a5 5 0 0 1-6 0zV7\"/\u003e\u003cpath d=\"M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1\"/\u003e\u003cpath d=\"m5 8 3 8a5 5 0 0 1-6 0zV7\"/\u003e\u003cpath d=\"M7 21h10\"/\u003e"
+                          },
+                          {
+                              "clave":  "otros",
+                              "nombre":  {
+                                             "es":  "Otros sistemas",
+                                             "en":  "Other systems",
+                                             "ja":  "その他のシステム"
+                                         },
+                              "color":  "var(--vm-border-strong)",
+                              "icono":  "layers",
+                              "svg":  "\u003cpath d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"/\u003e\u003cpath d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"/\u003e\u003cpath d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"/\u003e"
+                          }
+                      ]
+}
