@@ -83,7 +83,7 @@ de datos y el código siguen usando las mismas rutas (`contrato.pdf`); en disco 
 
 | Dónde | Variable `MEAX_VAULT_KEY` | Quién la crea |
 |---|---|---|
-| Producción (meaxs066) | Variable de **máquina** con la clave de producción (id `e502804c1d1064d2`) | El responsable de las claves, con su frase (`Instalar-ClaveProduccion.ps1`). Ya está instalada. |
+| Producción (meaxs066 y meaxs013) | Variable de **máquina** con la clave de producción, la misma en los dos (id `e502804c1d1064d2`) | El responsable de las claves, con su frase (`Instalar-ClaveProduccion.ps1 -Servidor <equipo>`). Ya está instalada en ambos. |
 | Desarrollo | Variable de **tu usuario**, aleatoria, una sola para todos tus proyectos | La skill, la primera vez que la usas (`Initialize-ClaveDesarrollo.ps1`). |
 
 - Cada sistema deriva al arrancar la clave de **su** proyecto: HKDF de `MEAX_VAULT_KEY` con el
@@ -96,7 +96,7 @@ de datos y el código siguen usando las mismas rutas (`contrato.pdf`); en disco 
 - La clave de desarrollo es de cada persona: si se borra o cambia, los archivos de prueba de
   `C:\MeaxVaultDev` ya no abren (se borra la carpeta y se vuelve a correr la skill).
 
-**Al publicar un sistema en meaxs066:**
+**Al publicar un sistema en meaxs066 o meaxs013:**
 
 1. IIS solo ve una variable de máquina nueva después de reiniciarlo una vez
    (`net stop was /y` y `net start w3svc`; reinicia todos los sitios).

@@ -20,8 +20,9 @@ $ErrorActionPreference = 'Stop'
 $cfg = Get-ConfigVault
 $var = $cfg.variable
 
-if ($env:COMPUTERNAME -ieq $cfg.servidor) {
-    throw "Este equipo es el servidor de producción ($($cfg.servidor)). La clave de desarrollo no se crea aquí."
+$servidores = @($cfg.servidores) + @($cfg.servidor) | Where-Object { $_ }
+if ($servidores -contains $env:COMPUTERNAME) {
+    throw "Este equipo es un servidor de producción ($env:COMPUTERNAME). La clave de desarrollo no se crea aquí."
 }
 if ([Environment]::GetEnvironmentVariable($var, 'Machine')) {
     throw "$var ya existe a nivel máquina en este equipo (parece un servidor). No se crea una clave de desarrollo."
