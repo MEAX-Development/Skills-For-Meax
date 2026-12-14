@@ -29,13 +29,26 @@ lee esa sección (`botones`, `formularios`, `datos`, `modales`, `navegacion`, `r
    de `vimo/lib/lucide/iconos-vimo.txt`. Cero hex, cero fuentes, sets de íconos o librerías de UI
    ajenas. Lo que no exista en VIMO se pregunta; nunca se inventa un componente "parecido".
 2. **La lógica no se toca.** Bindings, eventos, validaciones, rutas, consultas, nombres de campos y
-   llaves de traducción (`L["…"]`) quedan iguales. Cambia marcado y estilos.
+   llaves de traducción (`L["…"]`) quedan iguales. Cambia marcado y estilos. Única excepción: pasar
+   un aviso a toast puede tocar una o dos líneas de C# (inyectar `IVmToast` y llamarlo donde ya se
+   ponía el mensaje); dilo con las líneas exactas. Si el sistema guarda **sin avisar** (no hay mensaje
+   que convertir), agregar el toast o una confirmación en un botón destructivo es un cambio de flujo:
+   propónlo en el paso 2. El código del marco viejo (abrir y cerrar el menú lateral a mano, por
+   ejemplo) se quita al pasar a `VmShell`: eso no es lógica del negocio. Si encuentras un error de lógica que ya existía
+   (un mensaje que se borra antes de verse, un dato que no se guarda), **no lo arregles**: anótalo con
+   archivo y línea en la entrega.
 3. **No intuyas.** Lo que no se lee del código se pregunta, junto y una sola vez por paso (abajo).
 4. **Relativo al PathBase.** Los sistemas viven en `meax.one/SISTEMA`: `vimo/…` en Blazor y `~/vimo/…`
    en MVC, nunca `/vimo/…`.
 5. **Creativa dentro del estándar.** Cada pantalla debe quedar mejor, no sólo repintada
    (`diseno.md` → Rediseño). Lo que cambie la estructura o el flujo, se propone y se pregunta.
 6. **Concisa.** Avisa en una línea al empezar cada paso. Nada de reportes largos a mitad del trabajo.
+7. **No tapes el aspecto de la librería.** VIMO ya pinta el azul de acción (`--vm-action`), las
+   insignias en color sólido, las tarjetas con filo fino, las tablas en tarjeta sin doble marco, el
+   toast abajo a la derecha en color sólido y el tablero con color (`diseno.md`). El CSS propio no
+   les pone a las clases `vm-*` ni a los `Vm*` `border`, `box-shadow`, fondos, colores ni `!important`;
+   las clases propias de acomodo del sistema sí pueden usar esos tokens. Los colores que vengan de los
+   datos (departamento, área, tipo) deben dar al menos 3:1 con blanco: si uno no pasa, dilo.
 
 ## Flujo
 
@@ -47,7 +60,14 @@ lee esa sección (`botones`, `formularios`, `datos`, `modales`, `navegacion`, `r
   `vimo-style`. Si **no** es git, copia la solución a `<carpeta>.respaldo-<yyyyMMdd-HHmm>` sin `bin`,
   `obj`, `.vs` ni `node_modules` (robocopy desde PowerShell; salida < 8 es éxito).
 - **Modo actualización**: si existe `wwwroot/vimo/VERSION.txt`, sólo corre `Install-Vimo.ps1`,
-  compara versiones, revisa con `Test-Vimo.ps1` y arregla lo que la versión nueva cambie.
+  compara versiones, revisa con `Test-Vimo.ps1` y arregla lo que la versión nueva cambie. Revisa
+  también que el CSS propio no tape el aspecto actual (regla 7) y que los avisos usen el toast.
+- **Datos de producción**: para abrir el sistema durante el trabajo, nunca lo conectes a las bases
+  de producción. Si las cadenas de conexión apuntan a producción, arráncalo con variables de entorno
+  que las manden a ningún lado (por ejemplo `127.0.0.1`, puerto `1`) o con el ambiente de pruebas
+  que diga el usuario. No leas secretos (user secrets, variables) ni escribas contraseñas.
+- **Capturas del antes**: tómalas aquí, antes de tocar nada, de las pantallas principales (las que
+  se puedan ver sin datos de producción). Después ya no hay cómo volver a verlo.
 
 ### 1. Inventario (sin editar)
 
@@ -111,7 +131,8 @@ Bootstrap, Font Awesome, Google Fonts y la plantilla vieja.
 </body>
 ```
 En **.NET 8** no existe `@Assets[...]`: usa `href="app.css"` normal. Si al final ya no queda ningún
-`.razor.css`, quita el link a `<Proyecto>.styles.css` (da 404). `#blazor-error-ui` pierde su estilo al
+`.razor.css`, quita el link a `<Proyecto>.styles.css` (da 404). El título que enfoca `FocusOnNavigate` ya sale sin marco (lo resuelve la librería): no agregues
+`h1:focus{outline:none}`. `#blazor-error-ui` pierde su estilo al
 quitar el CSS de la plantilla; en `app.css`:
 ```css
 #blazor-error-ui{ display:none; position:fixed; bottom:0; left:0; right:0; z-index:var(--vm-z-toast); align-items:center; gap:var(--vm-space-3); padding:10px var(--vm-space-4); background:var(--vm-danger-bg); color:var(--vm-danger-text); font-weight:600; }
@@ -155,7 +176,9 @@ Por cada pantalla, en el orden del plan:
 
 1. Abre su modelo (`vimo/guia/ejemplo-<patrón>.html`) y arma la pantalla con esa estructura.
 2. Cambia lo mecánico con `equivalencias.md` y `mo-a-vm.json`; en Blazor prefiere los `Vm*`
-   (`blazor-api.md`) sobre el marcado a mano.
+   (`blazor-api.md`) sobre el marcado a mano. Los de captura (`VmInput*`, `VmSelect`…) piden
+   `EditForm`: si la pantalla usa `@bind` sin `EditForm`, deja los controles nativos con las clases
+   `vm-*` (`vm-input`, `vm-select-wrap`, `vm-check`) y no la envuelvas (eso cambia la lógica).
 3. Aplica el rediseño de `diseno.md` (jerarquía, encabezado, estados vacíos, carga, insignias,
    tablas, formularios, avisos). Si toca estructura o flujo, sólo lo que se aprobó en el paso 2.
 4. CSS propio (`app.css`, `*.razor.css`): borra lo que VIMO ya resuelve y reescribe lo que quede con
@@ -164,7 +187,9 @@ Por cada pantalla, en el orden del plan:
 
 ### 5. Quitar lo viejo
 
-Cuando `Test-Vimo.ps1` ya no encuentre referencias: borra Bootstrap, Font Awesome, la plantilla
+Cuando `Test-Vimo.ps1` ya no encuentre referencias en las pantallas (las que sólo están dentro de
+los archivos de la plantilla vieja, como `meaxone-template.css` o `meaxone-table.js`, no cuentan:
+esos archivos son los que se borran; el inventario también los cuenta): borra Bootstrap, Font Awesome, la plantilla
 MEAX ON (`meaxone-template.css` y parecidos), jQuery si sólo lo usaba Bootstrap, y el paquete de la
 librería de componentes ajena. Antes de borrar cada archivo, confirma con Grep que nadie lo
 referencia. No borres lo que sea de otras skills (`mo-language.js` se va sólo si su menú ya se mudó).
@@ -179,8 +204,10 @@ Debe terminar en **0 errores**; cada aviso que quede se arregla o se explica en 
 `dotnet build` y el sistema corriendo en el navegador (vista previa del proyecto o
 `dotnet run`): recorre todas las pantallas en escritorio, **tema oscuro**, **Modo planta** y celular
 (375 px); prueba Tab/Esc en un modal y un formulario con error. Consola del navegador sin errores de
-VIMO (`VIMO: no existe el ícono` = ícono fuera de la lista). Toma capturas del antes y el después de
-las pantallas principales.
+VIMO (`VIMO: no existe el ícono` = ícono fuera de la lista). Captura el después de las mismas
+pantallas del antes (paso 0) y compáralas lado a lado. Lo que necesite datos o permisos que no
+tienes (tablas llenas, el toast tras guardar, una confirmación), revisa los estados que sí se ven
+(vacío, error) y anótalo en la entrega como pendiente de verificar con el usuario.
 
 ### 7. Entrega (corta)
 

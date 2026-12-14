@@ -41,4 +41,4 @@ foreach ($g in $h | Group-Object Regla) {
     if (-not $Todo -and $g.Count -gt 12) { "  … y $($g.Count - 12) más (usa -Todo)" }
 }
 "`nResultado: $($errores.Count) errores, $($avisos.Count) avisos." + $(if ($errores.Count -eq 0) { ' Se ve como VIMO.' } else { '' })
-exit $errores.Count
+exit [Math]::Min($errores.Count, 255)   # el código de salida es de 0 a 255: 256 errores darían 0

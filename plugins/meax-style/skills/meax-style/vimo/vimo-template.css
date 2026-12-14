@@ -21,6 +21,8 @@ body{ margin:0; background:var(--vm-bg); color:var(--vm-text); font:400 var(--vm
 a{ color:var(--vm-action); }
 a:hover{ color:var(--vm-action-hover); }
 :focus-visible{ outline:2px solid var(--vm-action); outline-offset:2px; }
+/* Títulos y área principal que reciben el foco por código (FocusOnNavigate de Blazor, «Saltar al contenido»): no son controles; sin marco */
+:is(h1,h2,h3,main,.vm-main)[tabindex="-1"]:focus{ outline:none; }
 code{ font-family:var(--vm-font-mono); font-size:.9em; background:var(--vm-mist); color:var(--vm-text); padding:1px 5px; border-radius:var(--vm-radius-code); }
 h1,h2,h3{ font-family:var(--vm-font-display); color:var(--vm-text); margin:0; }
 [hidden]{ display:none !important; }
@@ -43,7 +45,8 @@ h1,h2,h3{ font-family:var(--vm-font-display); color:var(--vm-text); margin:0; }
 
 /* Menú lateral */
 .vm-nav{ position:sticky; top:0; height:100vh; height:100dvh; flex:0 0 264px; width:264px; overflow-y:auto; overflow-x:hidden; z-index:var(--vm-z-top);
-  display:flex; flex-direction:column; gap:1px; padding:var(--vm-space-6) 14px var(--vm-space-8); background:var(--vm-nav-bg); color:var(--vm-nav-text); scrollbar-width:thin; }
+  display:flex; flex-direction:column; gap:1px; padding:var(--vm-space-6) 14px var(--vm-space-8); background:var(--vm-nav-bg); background:var(--vm-nav-fill); color:var(--vm-nav-text); scrollbar-width:thin;
+  --vm-accent-mix:var(--vm-nav-accent-mix); }
 .vm-nav-head{ display:flex; align-items:center; justify-content:space-between; gap:var(--vm-space-2); }
 /* El logotipo a la misma altura que la barra superior: la cabecera del menú se centra con ella (la barra mide alto de control + 21 px;
    la marca, 44 px). Lo que se sube el logotipo se agrega abajo, para que el resto del menú no se mueva. */
@@ -76,6 +79,13 @@ body.vm-planta .vm-nav-item{ min-height:var(--vm-control-h); font-size:16px; }
 /* Opción con color de departamento (style="--dc:…", VmNavItem Color): activa, conserva su color en el ícono y una barra a la izquierda;
    el fondo es el mismo de siempre (neutro) */
 .vm-nav-item[style*="--dc"][aria-current="page"] > svg, .vm-nav-item[style*="--dc"].active > svg{ color:color-mix(in srgb, var(--dc) var(--vm-accent-mix), var(--vm-accent-base)); }
+/* Íconos del menú vivos (2026-12-11): en vez de mezclar con blanco (pastel), se toma el mismo tono con luminosidad fija
+   (--vm-nav-ico-l) y su saturación completa. Sobre el azul del menú queda ≥ 4:1 con la paleta de departamentos.
+   Navegadores sin color relativo se quedan con la mezcla de arriba. */
+@supports (color: oklch(from red l c h)){
+  .vm-nav-item > svg, .vm-nav-item[style*="--dc"][aria-current="page"] > svg, .vm-nav-item[style*="--dc"].active > svg{ color:oklch(from var(--dc, var(--vm-nav-text-muted)) var(--vm-nav-ico-l) c h); }
+  .vm-nav-item:hover > svg{ color:oklch(from var(--dc, var(--vm-nav-text)) var(--vm-nav-ico-l-hover) c h); }
+}
 .vm-nav-item[style*="--dc"][aria-current="page"]::before, .vm-nav-item[style*="--dc"].active::before{ content:""; position:absolute; left:0; top:8px; bottom:8px; width:3px; border-radius:var(--vm-radius-pill); background:color-mix(in srgb, var(--dc) var(--vm-accent-mix), var(--vm-accent-base)); }
 .vm-nav-txt{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .vm-nav-cnt{ display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:22px; padding:0 7px; margin-left:auto; border-radius:var(--vm-radius-pill);
@@ -134,7 +144,7 @@ body.vm-nav-rail .vm-nav-sep{ display:block; }
   -webkit-backdrop-filter:saturate(1.6) blur(14px); backdrop-filter:saturate(1.6) blur(14px); }
 .vm-top-ham{ display:none !important; }
 .vm-top-app{ display:flex; align-items:center; gap:var(--vm-space-3); min-width:0; }
-.vm-top-ico{ display:grid; place-items:center; flex:0 0 auto; width:var(--vm-control-h); height:var(--vm-control-h); border-radius:50%; background:color-mix(in srgb, var(--dc, var(--vm-action)) 9%, var(--vm-surface)); color:color-mix(in srgb, var(--dc, var(--vm-action)) var(--vm-accent-mix), var(--vm-accent-base)); }
+.vm-top-ico{ display:grid; place-items:center; flex:0 0 auto; width:var(--vm-control-h); height:var(--vm-control-h); border-radius:50%; background:color-mix(in srgb, var(--dc, var(--vm-action)) var(--vm-tile-mix), var(--vm-navy)); color:var(--vm-on-fill); }
 .vm-top-title{ display:flex; flex-direction:column; min-width:0; line-height:1.2; }
 .vm-top-title b{ font:700 16px/1.2 var(--vm-font-display); color:var(--vm-text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .vm-top-title small{ display:flex; align-items:center; gap:6px; font-size:12px; color:var(--vm-text-muted); white-space:nowrap; }
@@ -245,11 +255,11 @@ body.vm-planta .vm-btn-sm{ height:var(--vm-control-h); }
 
 /* ============ 4. Insignias, contadores y alertas ============ */
 .vm-badge{ display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:var(--vm-radius-pill); font-size:12px; font-weight:500; line-height:1.4; white-space:nowrap; }
-.vm-badge.is-success{ background:var(--vm-success-bg); color:var(--vm-success-text); }
-.vm-badge.is-warning{ background:var(--vm-warning-bg); color:var(--vm-warning-text); }
-.vm-badge.is-danger{ background:var(--vm-danger-bg); color:var(--vm-danger-text); }
-.vm-badge.is-info{ background:var(--vm-info-bg); color:var(--vm-info-text); }
-.vm-badge.is-neutral{ background:var(--vm-neutral-bg); color:var(--vm-neutral-text); }
+.vm-badge.is-success{ background:var(--vm-success-chip); color:var(--vm-success-chip-text); }
+.vm-badge.is-warning{ background:var(--vm-warning-chip); color:var(--vm-warning-chip-text); }
+.vm-badge.is-danger{ background:var(--vm-danger-chip); color:var(--vm-danger-chip-text); }
+.vm-badge.is-info{ background:var(--vm-info-chip); color:var(--vm-info-chip-text); }
+.vm-badge.is-neutral{ background:var(--vm-neutral-chip); color:var(--vm-neutral-chip-text); }
 .vm-count{ display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:22px; padding:0 7px; border-radius:var(--vm-radius-pill); background:var(--vm-action); color:var(--vm-on-action); font-size:12px; font-weight:600; }
 .vm-count.is-muted{ margin-left:auto; background:var(--vm-surface); color:var(--vm-text-2); }
 
@@ -431,21 +441,29 @@ body.vm-planta .vm-cal-day{ width:44px; height:44px; font-size:15px; }
 .vm-cal-day.is-out{ color:var(--vm-text-muted); }
 .vm-cal-day.is-today{ background:var(--vm-mist); color:var(--vm-action); font-weight:700; }
 .vm-cal-day.is-selected{ background:var(--vm-action); color:var(--vm-on-action); font-weight:600; }
-.vm-cal-day.has-event::after{ content:""; position:absolute; bottom:5px; left:50%; width:4px; height:4px; margin-left:-2px; border-radius:50%; background:color-mix(in srgb, var(--vm-chart-2) var(--vm-accent-mix), var(--vm-accent-base)); }
-.vm-cal-day.is-selected.has-event::after{ background:var(--vm-on-action); }
+/* Días con evento (2026-12-14): círculo sólido naranja con número blanco (5.2:1); festivo (.is-holiday) en rojo (4.8:1).
+   Hoy con evento conserva un anillo azul para no perder «hoy»; el día elegido sigue en azul de acción. */
+.vm-cal-day.has-event:not(.is-selected){ background:var(--vm-warning-chip); color:var(--vm-warning-chip-text); font-weight:600; }
+.vm-cal-day.has-event.is-holiday:not(.is-selected){ background:var(--vm-danger-chip); color:var(--vm-danger-chip-text); }
+.vm-cal-day.has-event:not(.is-selected):hover{ background:color-mix(in srgb, var(--vm-warning-chip) 82%, var(--vm-text)); }
+.vm-cal-day.has-event.is-holiday:not(.is-selected):hover{ background:color-mix(in srgb, var(--vm-danger-chip) 82%, var(--vm-text)); }
+.vm-cal-day.is-today.has-event:not(.is-selected){ box-shadow:0 0 0 2px var(--vm-surface), 0 0 0 4px var(--vm-action); }
+.vm-cal-day.is-holiday:not(.has-event):not(.is-selected){ color:var(--vm-danger-text); }
 .vm-cal-foot{ display:flex; justify-content:space-between; align-items:center; margin-top:var(--vm-space-2); padding-top:10px; border-top:1px solid var(--vm-border-soft); }
 .vm-cal-legend{ display:flex; align-items:center; gap:6px; font-size:12px; color:var(--vm-text-muted); }
-.vm-cal-legend i{ width:6px; height:6px; border-radius:50%; background:color-mix(in srgb, var(--vm-chart-2) var(--vm-accent-mix), var(--vm-accent-base)); display:block; }
+.vm-cal-legend i{ width:10px; height:10px; border-radius:50%; background:var(--vm-warning-chip); display:block; }
 
 /* ============ 7. Navegación ============ */
 .vm-tabs{ display:flex; gap:var(--vm-space-1); border-bottom:1px solid var(--vm-border); width:100%; flex-wrap:wrap; }
 .vm-tab{ height:44px; padding:0 14px; border:0; border-bottom:2px solid transparent; background:transparent; font:inherit; color:var(--vm-text-muted); cursor:pointer; display:inline-flex; align-items:center; gap:var(--vm-space-2); }
 .vm-tab[aria-selected="true"]{ color:var(--vm-text); font-weight:600; border-bottom-color:var(--vm-action); }
 .vm-tab-panel{ padding-top:14px; color:var(--vm-text-2); width:100%; }
-.vm-segment{ display:inline-flex; padding:3px; background:var(--vm-mist); border-radius:var(--vm-radius); }
-.vm-segment button{ height:calc(var(--vm-control-h) - 6px); padding:0 14px; border:0; border-radius:calc(var(--vm-radius) - 3px); background:transparent; color:var(--vm-text-2); font:inherit; cursor:pointer; }
+/* Selector de opciones en pastilla (2026-12-14): carril blanco redondo con filo fino; la opción elegida en azul de acción */
+.vm-segment{ display:inline-flex; padding:3px; background:var(--vm-surface); border-radius:var(--vm-radius-pill); box-shadow:0 0 0 1px var(--vm-card-border); }
+.vm-segment button{ height:calc(var(--vm-control-h) - 6px); padding:0 16px; border:0; border-radius:var(--vm-radius-pill); background:transparent; color:var(--vm-text-2); font:inherit; cursor:pointer; transition:background .15s, color .15s; }
+.vm-segment button:hover:not([aria-pressed="true"]){ color:var(--vm-action); background:color-mix(in srgb, var(--vm-action) 7%, transparent); }
 body.vm-planta .vm-segment button{ height:var(--vm-control-h); }
-.vm-segment button[aria-pressed="true"]{ background:var(--vm-surface); color:var(--vm-text); font-weight:600; box-shadow:var(--vm-shadow-xs); }
+.vm-segment button[aria-pressed="true"]{ background:var(--vm-action); color:var(--vm-on-action); font-weight:600; }
 .vm-breadcrumb{ display:flex; flex-wrap:wrap; gap:6px; list-style:none; padding:0; margin:0; font-size:13px; color:var(--vm-text-muted); }
 .vm-breadcrumb li + li::before{ content:"›"; margin-right:6px; }
 .vm-breadcrumb a, .vm-breadcrumb button{ color:var(--vm-text-muted); text-decoration:none; border:0; background:none; padding:0; font:inherit; cursor:pointer; }
@@ -501,9 +519,10 @@ body.vm-planta .vm-chip button{ width:32px; height:32px; }
 .vm-kpi{ flex:1 1 200px; display:flex; flex-direction:column; gap:var(--vm-space-1); padding:18px var(--vm-space-5); border:1px solid transparent; border-radius:var(--vm-radius-lg); background:var(--vm-surface); box-shadow:var(--vm-shadow-card); }
 .vm-kpi-label{ font-size:13px; color:var(--vm-text-muted); }
 .vm-kpi-value{ font:700 28px/1.2 var(--vm-font-display); font-variant-numeric:tabular-nums; }
-.vm-kpi-delta{ display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600; }
-.vm-kpi-delta.is-good{ color:var(--vm-success-text); }
-.vm-kpi-delta.is-bad{ color:var(--vm-danger-text); }
+/* Tendencia del indicador en pastilla teñida (2026-12-14): verde si es buena, roja si es mala, gris si no cambia */
+.vm-kpi-delta{ display:inline-flex; align-self:flex-start; align-items:center; gap:6px; max-width:100%; padding:3px 10px 3px 8px; border-radius:var(--vm-radius-pill); background:var(--vm-neutral-bg); color:var(--vm-neutral-text); font-size:13px; font-weight:600; }
+.vm-kpi-delta.is-good{ background:var(--vm-success-bg); color:var(--vm-success-text); }
+.vm-kpi-delta.is-bad{ background:var(--vm-danger-bg); color:var(--vm-danger-text); }
 
 .vm-progress{ position:relative; height:10px; border-radius:var(--vm-radius-pill); background:var(--vm-mist); width:100%; }
 .vm-progress.is-thin{ height:4px; }
@@ -538,6 +557,10 @@ body.vm-planta .vm-progress.is-active > span::after{ animation:none; }
 
 /* Tabla simple (partidas, vistas previas). Las tablas de consulta usan VmGrid. */
 .vm-grid{ width:100%; overflow-x:auto; border:1px solid transparent; border-radius:var(--vm-radius-lg); background:var(--vm-surface); box-shadow:var(--vm-shadow-card); }
+/* Tabla dentro de una tarjeta, panel de gráfica o acordeón: la tarjeta ya pone el marco; la tabla no lleva el suyo (sin doble marco).
+   El radio se conserva para que el encabezado de la tabla siga con esquinas redondeadas. */
+:is(.vm-card, .vm-chart-card, .vm-accordion, .vm-accordion-group, .vm-agenda-main) .vm-grid{ box-shadow:none; border-color:transparent; }
+:is(.vm-card, .vm-chart-card, .vm-accordion, .vm-accordion-group, .vm-agenda-main) .vm-datagrid{ box-shadow:none; }
 .vm-grid table{ width:100%; border-collapse:collapse; min-width:620px; }
 .vm-grid th{ text-align:left; background:var(--vm-mist); color:var(--vm-text-2); font-size:13px; font-weight:600; padding:0 14px; height:var(--vm-row-h); }
 .vm-grid td{ padding:0 14px; height:var(--vm-row-h); border-top:1px solid var(--vm-border-soft); }
@@ -727,7 +750,7 @@ body.vm-planta .vm-dg-row-act{ width:var(--vm-target); height:var(--vm-target); 
 .vm-card-body{ flex:1 1 auto; padding:var(--vm-space-4) var(--vm-space-5); min-width:0; }
 .vm-card-foot{ display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:var(--vm-space-2); padding:var(--vm-space-3) var(--vm-space-5); border-top:1px solid var(--vm-border-soft); }
 .vm-card.is-interactive{ transition:box-shadow var(--vm-dur-nav) var(--vm-ease-out), transform var(--vm-dur-nav) var(--vm-ease-out); }
-.vm-card.is-interactive:hover{ box-shadow:var(--vm-shadow-sm); transform:translateY(-2px); }
+.vm-card.is-interactive:hover{ box-shadow:var(--vm-shadow-card-hover); transform:translateY(-2px); }
 .vm-card-link{ color:inherit; text-decoration:none; }
 .vm-card.is-interactive .vm-card-link::after{ content:""; position:absolute; inset:0; border-radius:inherit; }
 .vm-card.is-interactive .vm-card-link:focus-visible{ outline:none; }
@@ -786,17 +809,25 @@ body.vm-planta .vm-skeleton{ animation:none; }
 .vm-sk-row:last-child{ border-bottom:0; }
 
 .vm-empty{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:var(--vm-space-2); padding:28px 18px; width:100%; }
-.vm-empty.is-boxed{ border:1px dashed var(--vm-border-strong); border-radius:var(--vm-radius-lg); }
+/* Vacío enmarcado = tarjeta (2026-12-11): fondo de superficie con el marco ligero de las tarjetas, para que no quede suelto sobre el fondo.
+   El borde transparente se ve en Contraste alto de Windows. */
+.vm-empty.is-boxed{ border:1px solid transparent; border-radius:var(--vm-radius-lg); background:var(--vm-surface); box-shadow:var(--vm-shadow-card); }
 .vm-empty.is-compact{ padding:var(--vm-space-4); gap:var(--vm-space-1); }
-.vm-empty-icon{ position:relative; width:64px; height:64px; margin-bottom:6px; border-radius:50%; background:var(--vm-mist); color:var(--vm-action); display:grid; place-items:center; }
-.vm-empty-icon::before{ content:""; position:absolute; inset:-7px; border-radius:50%; border:1px dashed var(--vm-border-strong); animation:vmSpin 14s linear infinite; }
+.vm-empty.is-boxed.is-compact{ padding:var(--vm-space-6) var(--vm-space-4); }
+/* Ícono del vacío (2026-12-11): cuadro redondeado con degradado suave del tono y filo del mismo color, como la pantalla
+   «No tienes acceso» de MEAX One. --ei es el tono: acción (normal), texto (búsqueda), peligro (error), aviso (bloqueado). */
+.vm-empty-icon{ --ei:var(--vm-action); position:relative; width:72px; height:72px; margin-bottom:var(--vm-space-2); border-radius:20px;
+  background:linear-gradient(160deg, color-mix(in srgb, var(--ei) 6%, var(--vm-surface)), color-mix(in srgb, var(--ei) 13%, var(--vm-surface)));
+  border:1px solid color-mix(in srgb, var(--ei) 22%, var(--vm-surface)); color:var(--ei); display:grid; place-items:center; }
+.vm-empty-icon::before{ content:none; }
 .vm-empty-icon svg{ animation:vmFloat 3.2s ease-in-out infinite; }
 @keyframes vmFloat{ 50%{ transform:translateY(-4px); } }
-.vm-empty.is-search .vm-empty-icon{ color:var(--vm-text-2); }
-.vm-empty.is-error .vm-empty-icon{ background:var(--vm-danger-bg); color:var(--vm-danger-text); }
-.vm-empty.is-locked .vm-empty-icon{ background:var(--vm-warning-bg); color:var(--vm-warning-text); }
+.vm-empty.is-search .vm-empty-icon{ --ei:var(--vm-text-2); }
+.vm-empty.is-error .vm-empty-icon{ --ei:var(--vm-danger-text); }
+.vm-empty.is-locked .vm-empty-icon{ --ei:var(--vm-warning-text); }
 body.vm-planta .vm-empty-icon::before, body.vm-planta .vm-empty-icon svg{ animation:none; }
 .vm-empty-title{ font-weight:600; font-size:16px; }
+.vm-empty.is-boxed .vm-empty-title{ font-weight:700; font-size:20px; letter-spacing:-.01em; color:var(--vm-text); }   /* vacío en tarjeta: título con más presencia */
 .vm-empty-title q{ quotes:"“" "”"; }
 .vm-empty-text{ color:var(--vm-text-muted); max-width:42ch; margin:0 0 6px; }
 .vm-empty-actions{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
@@ -806,18 +837,23 @@ body.vm-planta .vm-empty-icon::before, body.vm-planta .vm-empty-icon svg{ animat
 
 /* ============ 11. Capas: toast, modal, panel lateral, tooltip, notificaciones ============ */
 .vm-toasts{ position:fixed; right:20px; bottom:20px; z-index:var(--vm-z-toast); display:flex; flex-direction:column; gap:10px; }
-.vm-toast{ display:flex; align-items:center; gap:var(--vm-space-3); min-width:260px; max-width:380px; padding:var(--vm-space-3) 14px var(--vm-space-3) 18px; border-radius:var(--vm-radius-lg); background:var(--vm-inverse-bg); color:var(--vm-inverse-text); box-shadow:var(--vm-shadow-lg); animation:vmToastIn var(--vm-dur-toast) ease-out; }
-.vm-toast .ico{ color:var(--vm-inverse-success); }
-.vm-toast button{ margin-left:auto; border:0; background:transparent; color:var(--vm-inverse-text-2); cursor:pointer; width:28px; height:28px; border-radius:var(--vm-radius-xs); }
-/* Accesibilidad: el contorno azul de la guía no se distingue sobre el azul marino; en capas oscuras se usa el azul claro (6.5:1) */
-.vm-toast :focus-visible{ outline-color:var(--vm-inverse-action); }
+/* Toast en color sólido (2026-12-14): todo el aviso en el color de su estado con texto blanco, ícono en un círculo y
+   una barra abajo que se vacía con el tiempo que le queda (--vm-toast-dur la pone VmToast; se detiene con el mouse o el foco encima).
+   Los que traen acción («Deshacer») no se cierran solos y no llevan barra. */
+.vm-toast{ --vm-toast-c:var(--vm-success-chip); position:relative; overflow:hidden; display:flex; align-items:center; gap:var(--vm-space-3); min-width:320px; max-width:440px; padding:var(--vm-space-3) var(--vm-space-3) var(--vm-space-3) 14px; border-radius:var(--vm-radius-lg); background:var(--vm-toast-c); color:var(--vm-on-fill); font-size:15px; font-weight:500; box-shadow:0 14px 34px -10px color-mix(in srgb, var(--vm-toast-c) 70%, transparent), var(--vm-shadow-lg); animation:vmToastIn var(--vm-dur-toast) ease-out; }
+.vm-toast.is-info{ --vm-toast-c:var(--vm-info-chip); }
+.vm-toast.is-warning{ --vm-toast-c:var(--vm-warning-chip); }
+.vm-toast.is-danger{ --vm-toast-c:var(--vm-danger-chip); }
+.vm-toast .ico{ flex:0 0 auto; box-sizing:content-box; width:18px; height:18px; padding:7px; border-radius:50%; background:color-mix(in srgb, var(--vm-on-fill) 22%, transparent); color:var(--vm-on-fill); }
+.vm-toast button{ margin-left:auto; flex:0 0 auto; border:0; background:transparent; color:color-mix(in srgb, var(--vm-on-fill) 85%, transparent); cursor:pointer; width:28px; height:28px; border-radius:var(--vm-radius-xs); }
+.vm-toast button:hover{ background:color-mix(in srgb, var(--vm-on-fill) 18%, transparent); color:var(--vm-on-fill); }
+.vm-toast :focus-visible{ outline-color:var(--vm-on-fill); }
 @keyframes vmToastIn{ from{ transform:translateY(8px); opacity:0; } }
-/* Por aprobar: la guía solo dibuja el toast de éxito. VmToast.info / .warning / .danger cambian el ícono y su color; con acción, el toast se queda fijo */
-.vm-toast.is-info .ico{ color:var(--vm-inverse-action); }
-.vm-toast.is-warning .ico{ color:var(--vm-inverse-warning); }
-.vm-toast.is-danger .ico{ color:var(--vm-inverse-danger); }
-.vm-toast .vm-toast-action{ width:auto; padding:0 10px; color:var(--vm-inverse-action); font:600 14px/1 var(--vm-font); white-space:nowrap; }
+.vm-toast .vm-toast-action{ width:auto; padding:0 10px; color:var(--vm-on-fill); font:600 14px/1 var(--vm-font); white-space:nowrap; text-decoration:underline; text-underline-offset:3px; }
 .vm-toast .vm-toast-action + button{ margin-left:0; }
+.vm-toast.has-timer::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:3px; background:color-mix(in srgb, var(--vm-on-fill) 60%, transparent); transform-origin:left; animation:vmToastBar var(--vm-toast-dur, 5s) linear forwards; }
+.vm-toast.has-timer:hover::after, .vm-toast.has-timer:focus-within::after{ animation-play-state:paused; }
+@keyframes vmToastBar{ to{ transform:scaleX(0); } }
 
 dialog.vm-modal{ border:0; padding:0; border-radius:var(--vm-radius-lg); background:var(--vm-surface); color:var(--vm-text); box-shadow:var(--vm-shadow-lg); width:min(440px, calc(100vw - 32px)); }
 dialog.vm-modal[open]{ animation:vmModalIn var(--vm-dur-modal) var(--vm-ease-out); }
@@ -864,7 +900,7 @@ dialog.vm-drawer .vm-modal-foot{ border-radius:0; }
 .vm-ntf:hover{ background:var(--vm-mist); }
 .vm-ntf.is-unread{ background:var(--vm-info-bg); }
 .vm-ntf.is-unread .vm-ntf-title::after{ content:""; width:8px; height:8px; border-radius:50%; background:var(--vm-action); flex:0 0 auto; align-self:center; }
-.vm-ntf-ic{ display:grid; place-items:center; flex:0 0 auto; width:var(--vm-control-h); height:var(--vm-control-h); border-radius:50%; background:color-mix(in srgb, var(--dc, var(--vm-action)) 9%, var(--vm-surface)); color:color-mix(in srgb, var(--dc, var(--vm-action)) var(--vm-accent-mix), var(--vm-accent-base)); }
+.vm-ntf-ic{ display:grid; place-items:center; flex:0 0 auto; width:var(--vm-control-h); height:var(--vm-control-h); border-radius:50%; background:color-mix(in srgb, var(--dc, var(--vm-action)) var(--vm-tile-mix), var(--vm-navy)); color:var(--vm-on-fill); }
 .vm-ntf-body{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
 .vm-ntf-title{ display:flex; gap:var(--vm-space-2); font-weight:600; font-size:14px; }
 .vm-ntf-text{ margin:0; font-size:13px; color:var(--vm-text-2); }
@@ -1086,7 +1122,7 @@ dialog.vm-palette::backdrop{ background:var(--vm-backdrop); backdrop-filter:blur
 .vm-palette-list{ flex:1 1 auto; overflow-y:auto; padding:var(--vm-space-2); overscroll-behavior:contain; }
 .vm-palette-group{ padding:var(--vm-space-3) var(--vm-space-3) 6px; font:600 12px/16px var(--vm-font); letter-spacing:.06em; text-transform:uppercase; color:var(--vm-text-muted); }
 .vm-palette-item{ display:flex; align-items:center; gap:var(--vm-space-3); min-height:44px; padding:6px var(--vm-space-3); border-radius:var(--vm-radius); color:var(--vm-text-2); cursor:pointer; }
-.vm-palette-item .ic{ display:grid; place-items:center; flex:0 0 auto; width:32px; height:32px; border-radius:var(--vm-radius-sm); background:color-mix(in srgb, var(--dc, var(--vm-action)) 9%, var(--vm-surface)); color:color-mix(in srgb, var(--dc, var(--vm-action)) var(--vm-accent-mix), var(--vm-accent-base)); }
+.vm-palette-item .ic{ display:grid; place-items:center; flex:0 0 auto; width:32px; height:32px; border-radius:var(--vm-radius-sm); background:color-mix(in srgb, var(--dc, var(--vm-action)) var(--vm-tile-mix), var(--vm-navy)); color:var(--vm-on-fill); }
 .vm-palette-item .tx{ display:flex; flex-direction:column; flex:1; min-width:0; }
 .vm-palette-item .tx b{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:500; color:var(--vm-text); }
 .vm-palette-item .tx small{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; color:var(--vm-text-muted); }

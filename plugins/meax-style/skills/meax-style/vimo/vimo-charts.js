@@ -98,7 +98,8 @@
       c.markers = { size: 0, hover: { size: 5 } };
       c.tooltip = { y: { formatter: function (v) { return num(v) + unit; } } };
       c.legend = single ? { show: false } : { position: 'top', horizontalAlign: 'left' };
-      if (type === 'area') c.fill = { type: 'solid', opacity: 0.12 };
+      // Área: relleno degradado del color de la serie, más fuerte junto a la línea y casi transparente abajo (2026-12-14)
+      if (type === 'area') c.fill = { type: 'gradient', gradient: { shadeIntensity: 0, opacityFrom: isDark() ? 0.35 : 0.45, opacityTo: 0.03, stops: [0, 100] } };
     } else if (o.status) {
       // Gráfica de estado: cada barra verde, ámbar o roja según la meta
       var goal = o.goal != null ? +o.goal : 90, risk = o.risk != null ? +o.risk : goal - 10;

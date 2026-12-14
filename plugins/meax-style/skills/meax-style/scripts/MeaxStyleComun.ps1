@@ -58,6 +58,8 @@ $script:Reglas = @(
     @{ Id = 'foco';       Sev = 'aviso'; Ext = 'css|razor|cshtml|html'; Re = 'outline\s*:\s*(none|0)\b'; Que = 'Quita el foco: deja el de VIMO (:focus-visible)' }
     @{ Id = 'divclick';   Sev = 'aviso'; Ext = 'razor|cshtml|html'; Re = '<(div|span|td|tr|li)\b[^>]*\s(@?onclick)\s*='; Que = 'Clic en un elemento que no es botón ni enlace (accesibilidad)' }
     @{ Id = 'alertjs';    Sev = 'aviso'; Ext = 'razor|cshtml|html|js|cs'; Re = '(?<![\w.])(window\.)?(alert|confirm)\s*\(|InvokeVoidAsync\(\s*"(alert|confirm)"|InvokeAsync<bool>\(\s*"confirm"'; Que = 'alert/confirm del navegador: IVmToast / IVmConfirm / data-vm-confirm' }
+    @{ Id = 'avisos';     Sev = 'error'; Ext = 'razor|cshtml|html|js|cs|css'; Re = '(?<![\w-])(toastr|sweetalert2?|Swal\.fire|notyf|Notyf|izitoast|iziToast|noty)(?![\w-])'; Que = 'Librería de avisos ajena: el toast de VIMO es IVmToast / VmToast (abajo a la derecha, color sólido)' }
+    @{ Id = 'important';  Sev = 'aviso'; Ext = 'css|razor|cshtml|html'; Re = '!\s*important'; Que = '!important en CSS propio: tapa el aspecto de VIMO (colores, marcos, insignias); quítalo o explícalo' }
     @{ Id = 'estilo';     Sev = 'aviso'; Ext = 'razor|cshtml|html'; Re = '\sstyle\s*=\s*"(?![^"]*--(dc|c)\s*:)[^"]*(color|background|font|border|margin|padding)[^"]*"'; Que = 'Estilo en línea: llevarlo al CSS con tokens' }
 )
 
@@ -78,6 +80,7 @@ function Find-Reglas($p, [string[]] $Solo) {
                     if ($r.Id -eq 'bootstrap') { $txt = $m.Groups[1].Value }
                     if ($r.Id -eq 'cdn' -and $txt -match 'xmlns|w3\.org') { continue }
                     if ($r.Id -eq 'hex' -and $linea -match 'theme-color') { continue }
+                    if ($r.Id -eq 'foco' -and $linea -match ':not\(:focus-visible\)') { continue }   # foco por código (FocusOnNavigate), no por teclado
                     [pscustomobject]@{ Regla = $r.Id; Sev = $r.Sev; Que = $r.Que; Archivo = $f.FullName.Substring($p.Dir.Length + 1); Linea = $n; Texto = $txt.Trim() }
                 }
             }

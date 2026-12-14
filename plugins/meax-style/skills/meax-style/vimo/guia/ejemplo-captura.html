@@ -86,7 +86,7 @@
       </div>
     </div>
 
-    <form class="ej-2col" novalidate aria-label="Nueva orden de compra" onsubmit="return false">
+    <form class="ej-2col" novalidate aria-label="Nueva orden de compra" id="formOC">
       <div class="ej-stack">
         <section class="vm-card" aria-labelledby="s1"><div class="vm-card-body">
           <h2 class="ej-sec" id="s1"><span class="ej-num" aria-hidden="true">1</span>Proveedor</h2>
@@ -142,9 +142,9 @@
       </aside>
 
       <div class="vm-actionbar" style="grid-column:1/-1">
-        <span class="vm-actionbar-info is-dirty" aria-live="polite">Cambios sin guardar</span>
+        <span class="vm-actionbar-info is-dirty" aria-live="polite" id="estadoOC">Cambios sin guardar</span>
         <a class="vm-btn vm-btn-ghost" href="ejemplo-lista.html">Cancelar</a>
-        <button class="vm-btn vm-btn-secondary" type="button">Guardar borrador</button>
+        <button class="vm-btn vm-btn-secondary" type="button" id="btnBorrador">Guardar borrador</button>
         <button class="vm-btn vm-btn-primary" type="submit"><i data-lucide="send" width="18" height="18" aria-hidden="true"></i>Enviar a aprobación</button>
       </div>
     </form>
@@ -162,6 +162,14 @@
 <script src="../lib/lucide/1.56.0/lucide.min.js"></script>
 <script>window.VM_CONFIG = { hubUrl: 'ejemplo-home.html', user: { name: 'Ana Torres', no: 'No. 1001', initials: 'AT' } };</script>
 <script src="../vimo-ui.js"></script>
+<script>
+  // Pantalla modelo: los botones solo muestran el aviso (VmToast); un sistema real guardaría antes
+  const estado = document.getElementById('estadoOC');
+  function guardado(texto){ estado.className = 'vm-actionbar-info is-saved'; estado.textContent = texto; }
+  document.getElementById('btnBorrador').addEventListener('click', () => { guardado('Guardado hace un momento'); VmToast.success('Borrador guardado'); });
+  document.getElementById('formOC').addEventListener('submit', e => { e.preventDefault(); guardado('Enviada a aprobación');
+    VmToast.success('OC enviada a aprobación. También la revisará Finance.', { action: { label: 'Deshacer', onClick: () => { estado.className = 'vm-actionbar-info is-dirty'; estado.textContent = 'Cambios sin guardar'; VmToast.info('Se canceló el envío; la orden sigue en borrador.'); } } }); });
+</script>
 
 </body>
 </html>

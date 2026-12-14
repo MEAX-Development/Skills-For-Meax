@@ -92,10 +92,10 @@
     </div>
 
     <div class="ej-kpis" role="list" aria-label="Indicadores de noviembre 2026">
-      <div role="listitem"><div class="vm-kpi"><span class="vm-kpi-label">Órdenes del mes</span><span class="vm-kpi-value">46</span><span class="vm-kpi-delta is-good" style="display:flex;align-items:center;gap:6px"><i data-lucide="trending-up" width="16" height="16" aria-hidden="true"></i>8 más que octubre</span></div></div>
-      <div role="listitem"><div class="vm-kpi"><span class="vm-kpi-label">Monto comprometido</span><span class="vm-kpi-value">$2.4 M</span><span class="vm-kpi-delta is-bad" style="display:flex;align-items:center;gap:6px"><i data-lucide="trending-up" width="16" height="16" aria-hidden="true"></i>12 % más que octubre</span></div></div>
-      <div role="listitem"><div class="vm-kpi"><span class="vm-kpi-label">Días para aprobar</span><span class="vm-kpi-value">1.8</span><span class="vm-kpi-delta is-good" style="display:flex;align-items:center;gap:6px"><i data-lucide="arrow-down" width="16" height="16" aria-hidden="true"></i>medio día menos</span></div></div>
-      <div role="listitem"><div class="vm-kpi"><span class="vm-kpi-label">Entregas a tiempo</span><span class="vm-kpi-value">92 %</span><span class="vm-kpi-delta is-good" style="display:flex;align-items:center;gap:6px"><i data-lucide="circle-check" width="16" height="16" aria-hidden="true"></i>meta 90 %</span></div></div>
+      <div role="listitem"><div class="vm-kpi"><span class="vm-kpi-label">Órdenes del mes</span><span class="vm-kpi-value">46</span><span class="vm-kpi-delta is-good"><i data-lucide="trending-up" width="16" height="16" aria-hidden="true"></i>8 más que octubre</span></div></div>
+      <div role="listitem"><div class="vm-kpi"><span class="vm-kpi-label">Monto comprometido</span><span class="vm-kpi-value">$2.4 M</span><span class="vm-kpi-delta is-bad"><i data-lucide="trending-up" width="16" height="16" aria-hidden="true"></i>12 % más que octubre</span></div></div>
+      <div role="listitem"><div class="vm-kpi"><span class="vm-kpi-label">Días para aprobar</span><span class="vm-kpi-value">1.8</span><span class="vm-kpi-delta is-good"><i data-lucide="arrow-down" width="16" height="16" aria-hidden="true"></i>medio día menos</span></div></div>
+      <div role="listitem"><div class="vm-kpi"><span class="vm-kpi-label">Entregas a tiempo</span><span class="vm-kpi-value">92 %</span><span class="vm-kpi-delta is-good"><i data-lucide="circle-check" width="16" height="16" aria-hidden="true"></i>meta 90 %</span></div></div>
     </div>
 
     <div class="vm-chart-grid" style="margin-top:var(--vm-space-5)">
@@ -146,7 +146,7 @@
 <script src="../lib/apexcharts/4.7.0/apexcharts.min.js"></script>
 <script src="../vimo-charts.js"></script>
 <script>
-  VmChart.create('#chSem', { type: 'line', categories: ['S41','S42','S43','S44','S45','S46','S47'], unit: ' mil',
+  VmChart.create('#chSem', { type: 'area', categories: ['S41','S42','S43','S44','S45','S46','S47'], unit: ' mil',
     series: [ { name: 'Querétaro', data: [280, 305, 296, 340, 362, 388, 410] }, { name: 'Celaya', data: [160, 172, 150, 181, 175, 190, 186] } ] });
   VmChart.create('#chCat', { type: 'donut', categories: ['Refacciones','Materia prima','Servicios','Otros'], series: [48, 31, 12, 9], unit: ' %', total: 46 });
   VmChart.create('#chPla', { type: 'column', status: true, goal: 90, risk: 80, unit: ' %', categories: ['Querétaro','Celaya','San Luis'], series: [ { name: 'A tiempo', data: [96, 91, 84] } ] });

@@ -19,28 +19,37 @@
   color-scheme: light;
 
   /* Marca */
-  --vm-navy:#0C1733; --vm-navy-2:#152C63; --vm-blue:#1F47A3; --vm-sky:#3EA1FF; --vm-mist:#EEF2F7; --vm-white:#FFFFFF;
+  --vm-navy:#0C1733; --vm-navy-2:#152C63; --vm-blue:#1F47A3; --vm-sky:#3EA1FF; --vm-mist:#E6EBF3; --vm-white:#FFFFFF;   /* mist un tono abajo del fondo #EFF3F9 para que píldoras y controles no se pierdan */
 
   /* Texto y bordes */
-  --vm-text:#0C1733; --vm-text-2:#334155; --vm-text-muted:#5B6478; --vm-text-placeholder:#6B7280;
-  --vm-border-input:#DDE3EC; --vm-border-strong:#8A94A6; --vm-border:#E1E7F0; --vm-border-soft:#EDF1F6;
+  /* «Vista empresarial» (2026-12-11): texto de datos y etiquetas más firmes, fondo gris azulado que une el menú con el contenido */
+  --vm-text:#0C1733; --vm-text-2:#1E293B; --vm-text-muted:#4B5568; --vm-text-placeholder:#6B7280;
+  --vm-border-input:#DDE3EC; --vm-border-strong:#8A94A6; --vm-border:#E1E7F0; --vm-border-soft:#E3E9F2;
 
   /* Superficies */
-  --vm-bg:#F5F7FA; --vm-surface:#FFFFFF; --vm-code-bg:#0C1733; --vm-code-text:#E6ECF5;
+  --vm-bg:#EFF3F9; --vm-surface:#FFFFFF; --vm-code-bg:#0C1733; --vm-code-text:#E6ECF5;
 
   /* Acción y foco */
-  --vm-action:#1F47A3; --vm-action-hover:#183A87; --vm-on-action:#FFFFFF; --vm-focus-halo:rgba(31,71,163,.16);
+  /* Azul de acción más brillante (2026-12-11, antes #1F47A3): blanco encima 5.6:1, sobre el fondo 5.0:1. El menú sigue en marino (--vm-blue). */
+  --vm-action:#0066CC; --vm-action-hover:#0052A3; --vm-on-action:#FFFFFF; --vm-focus-halo:rgba(0,102,204,.18);
   /* Degradado (botones de relleno, barras de progreso y gráficas de barras). El final del botón cuida el contraste del texto:
      blanco sobre #3170E0 = 4.6:1. Las barras no llevan texto encima y terminan más claro. */
-  --vm-action-grad-end:#3170E0; --vm-action-hover-grad-end:#2A5BC8; --vm-fill-grad-end:#3B82F6; --vm-grad-mix:#FFFFFF;
+  --vm-action-grad-end:#0A74DA; --vm-action-hover-grad-end:#0060BF; --vm-fill-grad-end:#3B82F6; --vm-grad-mix:#FFFFFF;
   --vm-btn-shine:rgba(255,255,255,.22); --vm-btn-shadow-base:rgba(12,23,51,.10);   /* brillo del borde de arriba y sombra base de los botones */
 
-  /* Estados: fondo suave, texto para ese fondo y relleno sólido (fondos claros desde la fase 11 «Sereno») */
-  --vm-success-bg:#E9F7EE; --vm-success-text:#166534; --vm-success:#15803D; --vm-success-hover:#166534;
-  --vm-warning-bg:#FDF1E6; --vm-warning-text:#9A3412; --vm-warning:#C2410C;
-  --vm-danger-bg:#FCECEC;  --vm-danger-text:#991B1B;  --vm-danger:#B91C1C;  --vm-danger-hover:#991B1B; --vm-danger-halo:rgba(185,28,28,.22);
-  --vm-info-bg:#E8F0FC;    --vm-info-text:#1E40AF;
-  --vm-neutral-bg:#EEF2F7; --vm-neutral-text:#152C63;
+  /* Estados: fondo suave, texto para ese fondo y relleno sólido (un paso más vivos desde «Vista empresarial»; texto ≥ 6:1) */
+  --vm-success-bg:#CDEFD9; --vm-success-text:#166534; --vm-success:#15803D; --vm-success-hover:#166534;
+  --vm-warning-bg:#FEDDC0; --vm-warning-text:#9A3412; --vm-warning:#C2410C;
+  --vm-danger-bg:#FBD0D0;  --vm-danger-text:#991B1B;  --vm-danger:#B91C1C;  --vm-danger-hover:#991B1B; --vm-danger-halo:rgba(185,28,28,.22);
+  --vm-info-bg:#D0E0FC;    --vm-info-text:#1E40AF;
+  --vm-neutral-bg:#E6ECF5; --vm-neutral-text:#152C63;
+  /* Insignias de estado (.vm-badge): sólidas con texto blanco (2026-12-11, «todo vivo»; antes tono 200 con texto 800). Los fondos suaves de arriba siguen en avisos,
+     línea de tiempo y agenda, donde el área es grande. Texto ≥ 6.9:1 sobre su chip. */
+  --vm-success-chip:#15803D; --vm-success-chip-text:#FFFFFF;   /* 5.0:1 */
+  --vm-warning-chip:#C2410C; --vm-warning-chip-text:#FFFFFF;   /* 5.2:1 */
+  --vm-danger-chip:#DC2626;  --vm-danger-chip-text:#FFFFFF;    /* 4.8:1 */
+  --vm-info-chip:#1D4ED8;    --vm-info-chip-text:#FFFFFF;      /* 6.7:1 */
+  --vm-neutral-chip:#475569; --vm-neutral-chip-text:#FFFFFF;   /* 7.6:1 */
   --vm-on-fill:#FFFFFF;    /* texto sobre relleno sólido de éxito o peligro y en barras de estado de gráficas */
 
   /* Capa oscura fija (toast, tooltip, aviso de sesión): igual en ambos temas */
@@ -50,9 +59,17 @@
 
   /* Menú lateral (marco): igual en ambos temas salvo el fondo, que en oscuro baja un tono.
      Íconos en un solo tono (nav-text-muted); los contadores usan nav-cnt y, en la opción activa, nav-cnt-active */
-  --vm-nav-bg:#101A33; --vm-nav-text:#C2CCDC; --vm-nav-text-muted:#8E9BB5; --vm-nav-hover:rgba(255,255,255,.05);
+  --vm-nav-bg:#101A33; --vm-nav-text:#C2CCDC; --vm-nav-text-muted:#A3B0C8; --vm-nav-hover:rgba(255,255,255,.05);
   --vm-nav-active:rgba(255,255,255,.08); --vm-nav-active-text:#FFFFFF; --vm-nav-focus:#3EA1FF;
   --vm-nav-cnt:rgba(255,255,255,.08); --vm-nav-cnt-active:rgba(255,255,255,.14);
+  /* Relleno del menú: el degradado del panel del login (brillo celeste arriba, azul abajo).
+     --vm-nav-bg se queda sólido porque el login lo usa como color dentro de su propio degradado.
+     Texto tenue #A3B0C8 = 5.0:1 sobre la zona más clara del brillo. */
+  --vm-nav-fill:radial-gradient(140% 38% at 100% 0%, color-mix(in srgb, var(--vm-sky) 26%, transparent), transparent 70%),
+                radial-gradient(150% 42% at 0% 100%, color-mix(in srgb, var(--vm-blue) 40%, transparent), transparent 70%),
+                linear-gradient(165deg, var(--vm-nav-bg) 0%, var(--vm-navy-2) 100%);
+  --vm-nav-ico-l:.80; --vm-nav-ico-l-hover:.86;   /* luminosidad de los íconos de color del menú (vivos, legibles en el azul) */
+  --vm-nav-accent-mix:50%;   /* íconos de departamento dentro del menú: más claros que en el contenido para no perderse en el azul (≥ 3:1) */
 
   /* Detalles */
   --vm-switch-thumb:#FFFFFF;
@@ -61,16 +78,24 @@
   --vm-backdrop:rgba(7,13,31,.5); --vm-backdrop-blur:2px;
 
   /* Gráficas: 6 colores en orden fijo */
-  --vm-chart-1:#2149A5; --vm-chart-2:#E8710A; --vm-chart-3:#10A3B5; --vm-chart-4:#BD8D00; --vm-chart-5:#D6408B; --vm-chart-6:#45A768;
+  /* Gráficas: azul de acción y verde vivo para las dos primeras series (2026-12-14; antes #2149A5 y #45A768) */
+  --vm-chart-1:#0066CC; --vm-chart-2:#E8710A; --vm-chart-3:#10A3B5; --vm-chart-4:#BD8D00; --vm-chart-5:#D6408B; --vm-chart-6:#16A34A;
 
   /* Acentos: los colores de departamento, evento y área (--dc / --c, llegan de los datos) se mezclan con blanco antes de pintar;
      --vm-accent-mix es cuánto color queda. También estrellas de favoritos, puntos del calendario y «en vivo» */
-  --vm-accent-mix:70%; --vm-accent-base:#FFFFFF; --vm-star:#F5A524;
+  --vm-accent-mix:100%; --vm-accent-base:#FFFFFF; --vm-star:#F5A524;   /* claro: color puro (antes 85 %); en oscuro sigue 85 % para leerse sobre el marino */
+  /* Cuadro o círculo de ícono con color de departamento: color pleno mezclado con marino e ícono blanco (--vm-on-fill).
+     Con 80 % el blanco queda ≥ 3:1 aun en los colores claros (amarillo, verde, cian). */
+  --vm-tile-mix:80%;
 
   /* Ilustraciones (saludo del Hub, login): sol y luna con degradado claro, nubes con sombra azulada */
   --vm-illus-sun:#FFE08A; --vm-illus-sun-2:#F59E0B; --vm-illus-ray:#FBBF24;
   --vm-illus-moon:#FFF7D6; --vm-illus-moon-2:#FCD34D;
   --vm-illus-cloud:#FFFFFF; --vm-illus-cloud-shadow:rgba(30,64,175,.14);
+  /* Pastel de cumpleaños (bienvenida del Hub): bizcocho rosa, piso de arriba turquesa, betún crema y globos de fiesta */
+  --vm-illus-cake:#FF8DB8; --vm-illus-cake-2:#F2508F; --vm-illus-cake-top:#6FE3D6; --vm-illus-cake-top-2:#1FB5A6;
+  --vm-illus-frosting:#FFF8EC; --vm-illus-plate:#FFFFFF; --vm-illus-plate-edge:#E2E8F0;
+  --vm-illus-party-1:#FF5C9A; --vm-illus-party-2:#8B5CF6; --vm-illus-party-3:#FFC233; --vm-illus-party-4:#2EC4B6;
   /* Logotipo de VIMO (vimo/img/): sus colores no cambian con el tema */
   --vm-logo-azul:#0290FC; --vm-logo-cian:#0DF4DF; --vm-logo-marino:#010D3E;
   /* Ancho máximo del contenido (.vm-main): none = ocupa toda la pantalla. Un sistema puede limitarlo, por ejemplo con 1440px. */
@@ -111,7 +136,11 @@
   --vm-shadow-xs:0 1px 2px rgba(12,23,51,.05), 0 1px 1px rgba(12,23,51,.03);
   --vm-shadow-sm:0 1px 3px rgba(12,23,51,.06), 0 8px 20px -6px rgba(12,23,51,.12);
   --vm-shadow-lg:0 28px 64px -16px rgba(12,23,51,.30), 0 2px 6px rgba(12,23,51,.06);
-  --vm-shadow-card:0 1px 2px rgba(12,23,51,.04), 0 4px 14px -4px rgba(12,23,51,.10);   /* tarjetas y paneles: sin borde, solo esta sombra */
+  /* Marcos ligeros (2026-12-11): la tarjeta lleva un filo de 1 px gris claro dentro de la propia sombra (no mueve el tamaño)
+     y casi nada de sombra; al pasar el mouse el filo se oscurece y aparece una sombra suave azulada. */
+  --vm-card-border:#E2E8F0; --vm-card-border-hover:#CBD5E1;
+  --vm-shadow-card:0 0 0 1px var(--vm-card-border), 0 1px 2px rgba(12,23,51,.04);   /* tarjetas y paneles */
+  --vm-shadow-card-hover:0 0 0 1px var(--vm-card-border-hover), 0 8px 24px -8px rgba(0,102,204,.18);
   --vm-shadow-edge:rgba(12,23,51,.22);   /* borde de las columnas fijas de una tabla cuando hay contenido desplazado debajo */
 
   /* Densidad: Oficina */
@@ -136,7 +165,7 @@
     --vm-text:#E6ECF5; --vm-text-2:#C7D2E5; --vm-text-muted:#A9B8D6; --vm-text-placeholder:#8E9BB8;
     --vm-border-input:#26345A; --vm-border-strong:#6A7AA3; --vm-border:#1F2C52; --vm-border-soft:#18234A;
     --vm-shadow-xs:0 1px 2px rgba(0,0,0,.30); --vm-shadow-sm:0 1px 3px rgba(0,0,0,.30), 0 8px 20px -6px rgba(0,0,0,.45);
-    --vm-shadow-card:0 1px 2px rgba(0,0,0,.35), 0 4px 14px -4px rgba(0,0,0,.5); --vm-shadow-edge:rgba(0,0,0,.6);
+    --vm-card-border:#1F2C52; --vm-card-border-hover:#34467A; --vm-shadow-card:0 0 0 1px var(--vm-card-border), 0 1px 2px rgba(0,0,0,.3); --vm-shadow-card-hover:0 0 0 1px var(--vm-card-border-hover), 0 8px 20px -6px rgba(0,0,0,.45); --vm-shadow-edge:rgba(0,0,0,.6);
     --vm-bg:#0A1128; --vm-surface:#111C3D; --vm-mist:#1B2850; --vm-code-bg:#070D1F;
     --vm-action:#3EA1FF; --vm-action-hover:#6BB6FF; --vm-on-action:#0C1733; --vm-focus-halo:rgba(62,161,255,.3);
     --vm-action-grad-end:#6BB6FF; --vm-action-hover-grad-end:#8CC6FF; --vm-fill-grad-end:#8CCBFF;
@@ -145,9 +174,13 @@
     --vm-warning-bg:#2E1D10; --vm-warning-text:#FDBA74;
     --vm-danger-bg:#301417;  --vm-danger-text:#FCA5A5;
     --vm-info-bg:#14204A;    --vm-info-text:#93C5FD;
+    --vm-success-chip:#15803D; --vm-success-chip-text:#FFFFFF; --vm-warning-chip:#C2410C; --vm-warning-chip-text:#FFFFFF;
+    --vm-danger-chip:#DC2626; --vm-danger-chip-text:#FFFFFF; --vm-info-chip:#1D4ED8; --vm-info-chip-text:#FFFFFF; --vm-accent-mix:85%;
+    --vm-neutral-chip:#475569; --vm-neutral-chip-text:#FFFFFF;
     --vm-neutral-bg:#18244A; --vm-neutral-text:#C7D2E5; --vm-chart-1:#3397F5; --vm-chart-2:#E26F10; --vm-chart-4:#B98C11; --vm-chart-6:#37A562; --vm-nav-bg:#0C1430;
+    --vm-nav-fill:radial-gradient(140% 38% at 100% 0%, color-mix(in srgb, var(--vm-sky) 14%, transparent), transparent 70%), linear-gradient(165deg, var(--vm-nav-bg) 0%, var(--vm-nav-bg) 55%, var(--vm-navy-2) 100%);
     --vm-event-capac-bg:#0E3A40; --vm-event-capac-text:#8BE3EE;
-    --vm-illus-cloud:#E2E8F0;
+    --vm-illus-cloud:#E2E8F0; --vm-illus-plate:#CBD5E1; --vm-illus-plate-edge:#94A3B8;
   }
 }
 
@@ -157,7 +190,7 @@
   --vm-text:#E6ECF5; --vm-text-2:#C7D2E5; --vm-text-muted:#A9B8D6; --vm-text-placeholder:#8E9BB8;
   --vm-border-input:#26345A; --vm-border-strong:#6A7AA3; --vm-border:#1F2C52; --vm-border-soft:#18234A;
   --vm-shadow-xs:0 1px 2px rgba(0,0,0,.30); --vm-shadow-sm:0 1px 3px rgba(0,0,0,.30), 0 8px 20px -6px rgba(0,0,0,.45);
-  --vm-shadow-card:0 1px 2px rgba(0,0,0,.35), 0 4px 14px -4px rgba(0,0,0,.5); --vm-shadow-edge:rgba(0,0,0,.6);
+  --vm-card-border:#1F2C52; --vm-card-border-hover:#34467A; --vm-shadow-card:0 0 0 1px var(--vm-card-border), 0 1px 2px rgba(0,0,0,.3); --vm-shadow-card-hover:0 0 0 1px var(--vm-card-border-hover), 0 8px 20px -6px rgba(0,0,0,.45); --vm-shadow-edge:rgba(0,0,0,.6);
   --vm-bg:#0A1128; --vm-surface:#111C3D; --vm-mist:#1B2850; --vm-code-bg:#070D1F;
   --vm-action:#3EA1FF; --vm-action-hover:#6BB6FF; --vm-on-action:#0C1733; --vm-focus-halo:rgba(62,161,255,.3);
   --vm-action-grad-end:#6BB6FF; --vm-action-hover-grad-end:#8CC6FF; --vm-fill-grad-end:#8CCBFF;
@@ -166,9 +199,13 @@
   --vm-warning-bg:#2E1D10; --vm-warning-text:#FDBA74;
   --vm-danger-bg:#301417;  --vm-danger-text:#FCA5A5;
   --vm-info-bg:#14204A;    --vm-info-text:#93C5FD;
+  --vm-success-chip:#15803D; --vm-success-chip-text:#FFFFFF; --vm-warning-chip:#C2410C; --vm-warning-chip-text:#FFFFFF;
+  --vm-danger-chip:#DC2626; --vm-danger-chip-text:#FFFFFF; --vm-info-chip:#1D4ED8; --vm-info-chip-text:#FFFFFF; --vm-accent-mix:85%;
+  --vm-neutral-chip:#475569; --vm-neutral-chip-text:#FFFFFF;
   --vm-neutral-bg:#18244A; --vm-neutral-text:#C7D2E5; --vm-chart-1:#3397F5; --vm-chart-2:#E26F10; --vm-chart-4:#B98C11; --vm-chart-6:#37A562; --vm-nav-bg:#0C1430;
+    --vm-nav-fill:radial-gradient(140% 38% at 100% 0%, color-mix(in srgb, var(--vm-sky) 14%, transparent), transparent 70%), linear-gradient(165deg, var(--vm-nav-bg) 0%, var(--vm-nav-bg) 55%, var(--vm-navy-2) 100%);
   --vm-event-capac-bg:#0E3A40; --vm-event-capac-text:#8BE3EE;
-  --vm-illus-cloud:#E2E8F0;
+  --vm-illus-cloud:#E2E8F0; --vm-illus-plate:#CBD5E1; --vm-illus-plate-edge:#94A3B8;
 }
 
 /* ============ Modo planta (terminales táctiles) ============ */

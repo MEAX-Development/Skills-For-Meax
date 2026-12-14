@@ -41,7 +41,8 @@ $lucIconos = [ordered]@{}
 foreach ($nombre in Get-Content (Join-Path $lib 'lib\lucide\iconos-vimo.txt') -Encoding UTF8 | Where-Object { $_.Trim() }) {
     $pascal = -join ($nombre.Trim() -split '-' | ForEach-Object { $_.Substring(0,1).ToUpper() + $_.Substring(1) })
     $const = $exports[$pascal]; if (-not $const) { throw "lucide.min.js no exporta $pascal ($nombre)" }
-    if ($luc -notmatch "(?s)const $const = (\[.*?\n\]);") { throw "No encuentro const $const" }
+    # Hasta el primer "];": con "\n\]" un ícono de una sola línea se comía los trazos del siguiente
+    if ($luc -notmatch "(?s)const $const = (\[.*?\]);") { throw "No encuentro const $const" }
     $svg = foreach ($el in [regex]::Matches($Matches[1], '(?s)\[\s*"(\w+)",\s*\{(.*?)\}\s*\]')) {
         $attrs = foreach ($a in [regex]::Matches($el.Groups[2].Value, '"?([\w-]+)"?\s*:\s*"([^"]*)"')) { '{0}="{1}"' -f $a.Groups[1].Value, $a.Groups[2].Value }
         '<{0} {1}/>' -f $el.Groups[1].Value, ($attrs -join ' ')
