@@ -359,5 +359,6 @@ La versión vive en tres lugares y los tres dicen lo mismo, o `Test-VersionSkill
 3. `templates/MeaxVault/MeaxVaultVersion.cs` → `Actual` (lo que queda dentro de cada sistema y sale en su log).
 
 Sube el número menor (1.1 → 1.2) cuando cambie lo que hace la skill o la librería, y el de parche (1.1.0 → 1.1.1)
-para correcciones. Después de fusionar a `main`, vuelve a subir el plugin a la biblioteca de la organización en
-claude.ai: es una copia aparte y no se actualiza sola desde GitHub.
+para correcciones. Al fusionar a `main`, Claude Code la actualiza sola desde GitHub, pero **sólo si subiste el número**.
+La copia de la biblioteca de la organización en claude.ai es aparte: mientras exista, hay que volver a subirla. El
+proceso completo está en `docs/publicar-skills.md` del repo Skills-For-Meax.
