@@ -14,7 +14,7 @@ Deja un sistema de MEAX guardando sus archivos **cifrados** en su carpeta de pro
 ```
 
 - **Clave:** cada sistema la deriva al arrancar. Usa la variable de entorno de máquina `MEAX_VAULT_KEY` del servidor
-  (meaxs066) y el área/proyecto del marcador.
+  (meaxs066 o meaxs013, la misma clave en los dos) y el área/proyecto del marcador.
   - En desarrollo, `MEAX_VAULT_KEY` es una clave aleatoria de tu usuario.
   - Detalle técnico: `reference/formato.md`.
 - **Rutas:** el sistema sigue usando las mismas rutas lógicas (`contrato-123.pdf`). La base de datos y los
@@ -27,7 +27,7 @@ conoces, búscala con Glob `**/meax-vault/SKILL.md`. La configuración está en 
 - `raizNas`
 - `variable`
 - `idClaveProduccion`
-- `servidor`
+- `servidores` (los de producción: meaxs066 y meaxs013)
 - `carpetaDesarrollo`
 
 Los scripts son PowerShell 5.1+. Córrelos con `powershell -NoProfile -ExecutionPolicy Bypass -File "<SKILL_DIR>\scripts\<script>.ps1" ...`.
@@ -55,7 +55,7 @@ Antes de cualquier otra cosa corre `scripts/Test-VersionSkill.ps1 -Proyecto <car
      ventana de recuperación. No la uses.
 2. No instales ni cambies `MEAX_VAULT_KEY` en el servidor. Eso lo hace el responsable con `Instalar-ClaveProduccion.ps1`.
    En desarrollo solo se usa `Initialize-ClaveDesarrollo.ps1`, que crea la de tu usuario si no existe.
-3. No reinicies IIS ni servicios en meaxs066 sin que el usuario lo decida. Afecta a todos los sitios.
+3. No reinicies IIS ni servicios en los servidores de producción sin que el usuario lo decida. Afecta a todos los sitios.
 4. El marcador `.meax-vault.json` solo lo escriben `New-ProyectoVault.ps1` o la ventana de recuperación. El sistema solo lo lee.
 5. No borres archivos originales a mano. La migración los borra solo después de verificar el cifrado por hash.
    Si vienen de `RaicesAnteriores`, los conserva.
@@ -131,7 +131,7 @@ scripts/New-ProyectoVault.ps1 -Carpeta <área>\<NN_Proyecto> -Subcarpetas "A,B,C
 ## Paso 4 · Clave y carpeta de desarrollo
 
 1. `scripts/Initialize-ClaveDesarrollo.ps1` crea `MEAX_VAULT_KEY` aleatoria en **tu usuario** si no existe. Si ya
-   existe, la conserva. Muestra solo su id. Se niega en meaxs066 o si la variable existe a nivel máquina.
+   existe, la conserva. Muestra solo su id. Se niega en los servidores de producción o si la variable existe a nivel máquina.
 2. `scripts/New-ProyectoVault.ps1 -Carpeta <área>\<NN_Proyecto> -Subcarpetas "A,B,C" -Desarrollo` crea el espejo
    `C:\MeaxVaultDev\<area>\<proyecto>` con el marcador de tu clave de desarrollo.
 3. Avisa: Visual Studio, VS Code o la terminal deben reiniciarse para ver la variable nueva.
@@ -257,12 +257,15 @@ Además:
 
 ## Paso 8 · Producción (explícalo al usuario; no lo ejecutes sin su decisión)
 
-1. **Variable:** `MEAX_VAULT_KEY` ya está instalada en meaxs066 a nivel máquina (id `e502804c1d1064d2`).
+1. **Variable:** `MEAX_VAULT_KEY` ya está instalada a nivel máquina en **meaxs066** y **meaxs013**, con la misma
+   clave (id `e502804c1d1064d2`): un sistema abre los mismos archivos de la NAS en cualquiera de los dos.
+   Para otro servidor, el responsable corre `Instalar-ClaveProduccion.ps1 -Servidor <equipo>` y se agrega a
+   `servidores` en la config.
    - IIS solo ve variables nuevas después de `net stop was /y` + `net start w3svc` (una sola vez, reinicia todos los
      sitios). Pregunta al usuario si ya se hizo.
    - Un servicio de Windows necesita reiniciarse.
 2. **Permisos:** la identidad del app pool (o del servicio) necesita Modificar en la carpeta del proyecto en la NAS.
-   Cuenta de equipo `MEAX\MEAXS066$` para ApplicationPoolIdentity, o la cuenta de dominio configurada.
+   Cuenta de equipo del servidor (`MEAX\MEAXS066$` o `MEAX\MEAXS013$`) para ApplicationPoolIdentity, o la cuenta de dominio configurada.
 3. **Separar lo que se migra.** No pongas la carpeta vieja completa en `RaicesAnteriores` si guarda algo más que
    los archivos del sistema: los que se quedaron fuera en el Paso 2 (videos), el log que el sitio está escribiendo,
    respaldos. La migración se los llevaría.
@@ -284,7 +287,7 @@ Además:
 
      Código de salida 0 = todo cifrado y verificado. Los cambios de configuración por línea de comandos van antes
      del indicador (Paso 7).
-   - **Sin consola** (no hay acceso a meaxs066 o nadie puede abrir una de administrador): publica con
+   - **Sin consola** (no hay acceso al servidor o nadie puede abrir una de administrador): publica con
      `"MigracionRemota": true` y abre `<URL del sitio>/meax-vault/migracion` con una cuenta de la política de IT.
      - La página muestra la carpeta y los ids públicos; «Listar pendientes» y luego «Migrar». Corre en segundo plano
        y la página se recarga sola; el resumen también queda en el log del servidor.

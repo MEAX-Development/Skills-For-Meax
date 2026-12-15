@@ -8,5 +8,5 @@ namespace MeaxVault;
 
 public static class MeaxVaultVersion
 {
-    public const string Actual = "1.1.0";
+    public const string Actual = "1.1.1";
 }

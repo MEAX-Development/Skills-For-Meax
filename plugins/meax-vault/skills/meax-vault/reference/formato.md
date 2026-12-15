@@ -6,7 +6,7 @@
 Frase secreta (solo la conoce el responsable; vive en la ventana "MEAX Vault · Recuperación")
   └─ PBKDF2-HMAC-SHA256 (600 000 iteraciones, salt de clave.config.json) → clave maestra
        └─ HKDF-SHA256(maestra, salt "meax-vault-v1", info "meax-vault produccion v1") → clave de producción
-            = variable de entorno de máquina MEAX_VAULT_KEY en meaxs066 (64 hex)
+            = variable de entorno de máquina MEAX_VAULT_KEY en meaxs066 y meaxs013 (64 hex)
             └─ HKDF-SHA256(producción, salt "meax-vault-v1",
                            info "meax-vault proyecto v1:" + "<area>/<proyecto>" en minúsculas) → clave del proyecto
 ```
