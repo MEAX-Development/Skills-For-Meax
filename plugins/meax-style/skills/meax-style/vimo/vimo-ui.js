@@ -192,6 +192,19 @@
     if (!b) { b = make('div', { 'class': 'vm-toasts', role: 'status', 'aria-live': 'polite' }); doc.body.appendChild(b); }
     return b;
   }
+  // Si la pantalla tiene barra de acciones fija abajo (Cancelar · Guardar · Enviar), el toast sale 12 px encima de ella.
+  // Se mide en vivo porque la barra cambia de altura al llegar al final de la página o al partirse en dos renglones.
+  function toastPlace() {
+    var b = $('.vm-toasts'); if (!b) return;
+    b.style.bottom = '';
+    var bar = $('.vm-actionbar'); if (!bar || !b.firstChild || !bar.offsetParent) return;
+    var r = bar.getBoundingClientRect(), vh = window.innerHeight;
+    if (r.top < vh / 2 || r.top >= vh) return;   // la barra no está pegada abajo: posición normal
+    var base = parseFloat(getComputedStyle(b).bottom) || 0;
+    b.style.bottom = Math.max(base, Math.round(vh - r.top + 12)) + 'px';
+  }
+  doc.addEventListener('scroll', toastPlace, { passive: true, capture: true });   // capture: también cuando se desplaza un contenedor y no la ventana
+  window.addEventListener('resize', toastPlace);
   function toastShow(o) {
     o = typeof o === 'string' ? { message: o } : (o || {});
     var type = TOAST_ICON[o.type] ? o.type : 'success';
@@ -199,6 +212,8 @@
     el.appendChild(VmIcon(TOAST_ICON[type], 18, { 'class': 'ico' }));
     el.appendChild(make('span', null, o.message || ''));
     var timer = null, left = o.duration != null ? o.duration : (o.action ? 0 : 5000), started = 0;
+    // Barra de tiempo del toast: dura lo mismo que el aviso; sin tiempo (con acción) no hay barra
+    if (left > 0) { el.classList.add('has-timer'); el.style.setProperty('--vm-toast-dur', left + 'ms'); }
     function close() { clearTimeout(timer); el.remove(); }
     function run() { if (left > 0) { started = Date.now(); timer = setTimeout(close, left); } }
     function pause() { if (timer) { clearTimeout(timer); timer = null; left = Math.max(1000, left - (Date.now() - started)); } }
@@ -216,6 +231,7 @@
     el.addEventListener('mouseleave', function () { if (!el.contains(doc.activeElement)) run(); });
     el.addEventListener('focusout', function (e) { if (!el.contains(e.relatedTarget)) run(); });
     toastBox().appendChild(el);
+    toastPlace();
     run();
     return { close: close, el: el };
   }

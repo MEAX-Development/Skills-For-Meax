@@ -20,7 +20,7 @@
 .nav-group{ padding:16px 12px 6px; font-size:12px; font-weight:600; color:#A9B8D6; }
 .nav a{ display:flex; align-items:center; min-height:38px; padding:0 14px; border-radius:var(--vm-radius); color:#CBD5E1; text-decoration:none; font-size:14px; }
 .nav a:hover{ background:#152C63; color:#fff; }
-.nav a[aria-current="true"]{ background:#1F47A3; color:#fff; font-weight:600; }
+.nav a[aria-current="true"]{ background:#0066CC; color:#fff; font-weight:600; }
 .nav a.sub{ padding-left:28px; font-size:13px; min-height:34px; }
 .nav a:focus-visible{ outline-color:#3EA1FF; }
 .shell{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; }
@@ -99,7 +99,7 @@ pre code{ background:none; padding:0; color:inherit; font-size:inherit; }
 .mini{ display:grid; grid-template-columns:120px 1fr; grid-template-rows:44px 1fr; height:260px; border:1px solid var(--vm-border); border-radius:var(--vm-radius-lg); overflow:hidden; width:100%; }
 .mini-nav{ grid-row:1 / 3; background:#0C1733; padding:12px 10px; display:flex; flex-direction:column; gap:6px; }
 .mini-nav i{ display:block; height:10px; border-radius:5px; background:#24335E; }
-.mini-nav i.on{ background:#1F47A3; }
+.mini-nav i.on{ background:#0066CC; }
 .mini-nav i.lbl{ width:50%; height:6px; background:#3B4A75; margin-top:8px; }
 .mini-top{ background:var(--vm-surface); border-bottom:1px solid var(--vm-border); display:flex; align-items:center; gap:10px; padding:0 14px; font-size:12px; color:var(--vm-text-muted); }
 .mini-top b{ color:var(--vm-text); font-size:13px; }
@@ -232,9 +232,10 @@ pre code{ background:none; padding:0; color:inherit; font-size:inherit; }
   <div class="swatches">
     <div class="swatch"><div class="chip" style="background:#0C1733;color:#fff">Azul marino</div><div class="meta"><code>--vm-navy</code><b>#0C1733</b><span>Menú, superficies oscuras, texto · 17.6:1</span></div></div>
     <div class="swatch"><div class="chip" style="background:#152C63;color:#fff">Azul profundo</div><div class="meta"><code>--vm-navy-2</code><b>#152C63</b><span>Activo o hover en fondo oscuro · 13.4:1</span></div></div>
-    <div class="swatch"><div class="chip" style="background:#1F47A3;color:#fff">Azul principal</div><div class="meta"><code>--vm-blue</code><b>#1F47A3</b><span>Acción, enlaces, foco · 8.4:1</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#1F47A3;color:#fff">Azul principal</div><div class="meta"><code>--vm-blue</code><b>#1F47A3</b><span>Marca: degradado del menú y del login · 8.4:1</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#0066CC;color:#fff">Azul de acción</div><div class="meta"><code>--vm-action</code><b>#0066CC</b><span>Botones, enlaces, foco, selección · 5.6:1</span></div></div>
     <div class="swatch"><div class="chip" style="background:#3EA1FF;color:#0C1733">Azul claro</div><div class="meta"><code>--vm-sky</code><b>#3EA1FF</b><span>Solo acento decorativo · 2.7:1</span></div></div>
-    <div class="swatch"><div class="chip" style="background:#EEF2F7;color:#0C1733">Gris claro</div><div class="meta"><code>--vm-mist</code><b>#EEF2F7</b><span>Fondos suaves, encabezados de tabla</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#E6EBF3;color:#0C1733">Gris claro</div><div class="meta"><code>--vm-mist</code><b>#E6EBF3</b><span>Fondos suaves, encabezados de tabla</span></div></div>
   </div>
   <div class="note warn" role="note">
     <i data-lucide="triangle-alert" width="20" height="20" aria-hidden="true"></i>
@@ -246,20 +247,21 @@ pre code{ background:none; padding:0; color:inherit; font-size:inherit; }
     <thead><tr><th scope="col">Token</th><th scope="col">Valor</th><th scope="col">Uso</th><th scope="col">Contraste</th></tr></thead>
     <tbody>
       <tr><td><code>--vm-text</code></td><td>#0C1733</td><td>Texto principal y títulos</td><td>17.6:1</td></tr>
-      <tr><td><code>--vm-text-2</code></td><td>#334155</td><td>Texto secundario</td><td>10.4:1</td></tr>
-      <tr><td><code>--vm-text-muted</code></td><td>#5B6478</td><td>Descripciones, ejes, metadatos</td><td>5.9:1</td></tr>
+      <tr><td><code>--vm-text-2</code></td><td>#1E293B</td><td>Texto secundario</td><td>14.6:1</td></tr>
+      <tr><td><code>--vm-text-muted</code></td><td>#4B5568</td><td>Descripciones, ejes, metadatos</td><td>7.5:1</td></tr>
       <tr><td><code>--vm-text-placeholder</code></td><td>#6B7280</td><td>Texto de ejemplo en campos</td><td>4.9:1</td></tr>
       <tr><td><code>--vm-border-input</code></td><td>#DDE3EC</td><td>Borde fino de campos, selects y botones secundarios; se marca al pasar el mouse (<code>--vm-border-strong</code>) y en Modo planta</td><td>Decorativo</td></tr>
       <tr><td><code>--vm-border-strong</code></td><td>#8A94A6</td><td>Casillas, interruptores, borde de campos al pasar el mouse y en Modo planta</td><td>3.1:1</td></tr>
-      <tr><td><code>--vm-border</code></td><td>#E1E7F0</td><td>Borde de paneles y tarjetas</td><td>Decorativo</td></tr>
-      <tr><td><code>--vm-border-soft</code></td><td>#EDF1F6</td><td>Separadores entre filas</td><td>Decorativo</td></tr>
-      <tr><td><code>--vm-bg</code></td><td>#F5F7FA</td><td>Fondo de la página</td><td>—</td></tr>
+      <tr><td><code>--vm-border</code></td><td>#E1E7F0</td><td>Borde de paneles</td><td>Decorativo</td></tr>
+      <tr><td><code>--vm-card-border</code></td><td>#E2E8F0</td><td>Filo fino de tarjetas, tablas y estados vacíos (va dentro de <code>--vm-shadow-card</code>); al pasar el mouse, <code>--vm-card-border-hover</code></td><td>Decorativo</td></tr>
+      <tr><td><code>--vm-border-soft</code></td><td>#E3E9F2</td><td>Separadores entre filas</td><td>Decorativo</td></tr>
+      <tr><td><code>--vm-bg</code></td><td>#EFF3F9</td><td>Fondo de la página</td><td>—</td></tr>
       <tr><td><code>--vm-surface</code></td><td>#FFFFFF</td><td>Paneles, tarjetas, campos</td><td>—</td></tr>
     </tbody>
   </table></div>
 
   <h3>Estados</h3>
-  <p>Cada estado tiene fondo suave, texto para ese fondo y relleno sólido para botones. Los fondos son claros a propósito: el color se nota sin gritar y el texto queda con más contraste. Nunca se comunica solo con color: siempre lleva texto o un ícono con nombre.</p>
+  <p>Cada estado tiene fondo suave y texto para ese fondo (avisos y alertas), relleno sólido para botones e insignia sólida con texto blanco (<code>--vm-*-chip</code> y <code>--vm-*-chip-text</code>). Las insignias van en color pleno para que el estado se lea de un vistazo en tablas y tarjetas; todas pasan 4.5:1 con su texto. Nunca se comunica solo con color: siempre lleva texto o un ícono con nombre.</p>
   <div class="demo">
     <span class="vm-badge is-success">Pagada</span>
     <span class="vm-badge is-warning">Por aprobar</span>
@@ -268,18 +270,24 @@ pre code{ background:none; padding:0; color:inherit; font-size:inherit; }
     <span class="vm-badge is-neutral">Borrador</span>
   </div>
   <div class="tbl-wrap"><table class="tbl">
-    <thead><tr><th scope="col">Estado</th><th scope="col">Fondo</th><th scope="col">Texto</th><th scope="col">Relleno sólido</th><th scope="col">Significado</th></tr></thead>
+    <thead><tr><th scope="col">Estado</th><th scope="col">Fondo</th><th scope="col">Texto</th><th scope="col">Relleno sólido</th><th scope="col">Insignia</th><th scope="col">Significado</th></tr></thead>
     <tbody>
-      <tr><td>Éxito</td><td>#E9F7EE</td><td>#166534</td><td>#15803D</td><td>Completado, aprobado, al día</td></tr>
-      <tr><td>Advertencia</td><td>#FDF1E6</td><td>#9A3412</td><td>#C2410C</td><td>Pendiente, en riesgo, por vencer</td></tr>
-      <tr><td>Peligro</td><td>#FCECEC</td><td>#991B1B</td><td>#B91C1C</td><td>Error, vencido, rechazado</td></tr>
-      <tr><td>Información</td><td>#E8F0FC</td><td>#1E40AF</td><td>#1F47A3</td><td>Aviso neutro, en proceso</td></tr>
-      <tr><td>Neutro</td><td>#EEF2F7</td><td>#152C63</td><td>—</td><td>Borrador, sin iniciar</td></tr>
+      <tr><td>Éxito</td><td>#CDEFD9</td><td>#166534</td><td>#15803D</td><td>#15803D · 5.0:1</td><td>Completado, aprobado, al día</td></tr>
+      <tr><td>Advertencia</td><td>#FEDDC0</td><td>#9A3412</td><td>#C2410C</td><td>#C2410C · 5.2:1</td><td>Pendiente, en riesgo, por vencer</td></tr>
+      <tr><td>Peligro</td><td>#FBD0D0</td><td>#991B1B</td><td>#B91C1C</td><td>#DC2626 · 4.8:1</td><td>Error, vencido, rechazado</td></tr>
+      <tr><td>Información</td><td>#D0E0FC</td><td>#1E40AF</td><td>#0066CC</td><td>#1D4ED8 · 6.7:1</td><td>Aviso neutro, en proceso</td></tr>
+      <tr><td>Neutro</td><td>#E6ECF5</td><td>#152C63</td><td>—</td><td>#475569 · 7.6:1</td><td>Borrador, sin iniciar</td></tr>
     </tbody>
   </table></div>
 
   <h3>Departamentos, tema oscuro y gráficas</h3>
-  <p>Cada departamento tiene un acento <code>--dept-*</code> (calidad, produccion, rh, ventas, compras, finanzas, ingenieria, it, legal, mejora) para su ícono en el menú lateral, su tarjeta y la barra superior de sus sistemas, con <code>style="--dc:…"</code>. Se usa como acento, nunca como fondo de texto: antes de pintar se mezcla con blanco y queda el 70 % del color (<code>--vm-accent-mix</code>, <code>--vm-accent-base</code>), para que se vea claro y sin gritar; en íconos va sobre un fondo teñido al 9 % y sin franjas de color. Lo mismo vale para los colores de tipo de evento y de área (<code>--c</code>), los puntos del calendario y la estrella de favoritos (<code>--vm-star</code>). Sus valores están pendientes.</p>
+  <p>Cada departamento trae su color en los datos y se pasa con <code>style="--dc:…"</code> (no hay tokens <code>--dept-*</code>). Se usa en tres lugares, siempre vivo:</p>
+  <ul>
+    <li><b>Cuadros de ícono</b> (barra superior, notificaciones, paleta de comandos): el cuadro va en el color del departamento con el ícono en blanco (<code>--vm-on-fill</code>). La librería lo oscurece un poco con el azul marino para que el blanco se lea (<code>--vm-tile-mix</code>, 80 %); un sistema con una paleta que ya pasa el contraste puede subirlo a 100 %, como el Hub.</li>
+    <li><b>Ícono del menú lateral:</b> el mismo tono con su saturación completa y una luminosidad fija para que se lea sobre el azul del menú (<code>--vm-nav-ico-l</code>, .80; al pasar el mouse <code>--vm-nav-ico-l-hover</code>, .86).</li>
+    <li><b>Acentos sueltos</b> (puntos, franjas de eventos, la estrella de favoritos <code>--vm-star</code> y los colores de tipo de evento y de área <code>--c</code>): van en color pleno (<code>--vm-accent-mix</code>: 100 % en claro, 85 % en oscuro).</li>
+  </ul>
+  <p>Regla para elegir colores de departamento, área o evento: con texto blanco encima deben dar al menos 3:1 (4.5:1 si llevan texto, como las fechas de la agenda). Nunca se usa el color como fondo de texto oscuro.</p>
   <p>El tema oscuro se activa con <code>&lt;html data-theme="dark"&gt;</code> o en automático: los tokens cambian de valor, los componentes no cambian de clase. En oscuro, el color de acción pasa a ser el azul claro con texto azul marino. Pruébalo con el botón de la luna.</p>
   <p>Las gráficas usan 6 colores en orden fijo (<code>--vm-chart-1</code> a <code>--vm-chart-6</code>): el color sigue a la entidad, verde, ámbar y rojo solo para estados, nunca dos ejes Y, y el texto nunca del color de la serie.</p>
 </section>
@@ -343,11 +351,11 @@ pre code{ background:none; padding:0; color:inherit; font-size:inherit; }
   <div class="tbl-wrap"><table class="tbl">
     <thead><tr><th scope="col">Token</th><th scope="col">Valor</th><th scope="col">Dónde</th></tr></thead>
     <tbody>
-      <tr><td><code>--vm-radius</code></td><td>10 px</td><td>Botones, campos de una línea, selects, número con − / +, búsqueda, segmentos, opciones del menú lateral, botón del usuario</td></tr>
+      <tr><td><code>--vm-radius</code></td><td>10 px</td><td>Botones, campos de una línea, selects, número con − / +, búsqueda, opciones del menú lateral, botón del usuario</td></tr>
       <tr><td><code>--vm-radius-field</code></td><td>10 px</td><td>Áreas de texto y campos de varias líneas</td></tr>
       <tr><td><code>--vm-radius-lg</code></td><td>14 px</td><td>Tarjetas, paneles, tarjetas de opción, alertas, modales, tablas, gráficas</td></tr>
       <tr><td><code>--vm-radius-sm</code></td><td>8 px</td><td>Piezas internas: días del calendario, opciones de menú, tooltips, comentario del stepper</td></tr>
-      <tr><td><code>--vm-radius-pill</code></td><td>999 px</td><td>Insignias de estado, contadores, chips, interruptores, barras de progreso</td></tr>
+      <tr><td><code>--vm-radius-pill</code></td><td>999 px</td><td>Insignias de estado, contadores, chips, interruptores, barras de progreso, segmentos y tendencias de los KPI</td></tr>
     </tbody>
   </table></div>
   <p>Paneles y tarjetas no llevan borde: se separan del fondo con <code>--vm-shadow-card</code>; al pasar el mouse sobre algo que se abre, sombra sm. Los campos llevan un borde claro (<code>--vm-border-input</code>) que se marca al pasar el mouse y se vuelve azul al escribir; en Modo planta el borde de los campos es fuerte. Desplegables y menús usan sombra sm y los modales sombra lg. La barra superior es translúcida con desenfoque, para que el contenido se intuya al hacer scroll. El foco nunca cambia la forma de un elemento. Orden de capas: menú 100, desplegables 200, cajón 300, modal 400, toast 500, tooltip 600.</p>
@@ -723,7 +731,7 @@ const svg = VmIcon('trash-2', 18);                          // desde JS (tablas,
       </div>
       <div style="flex:1 1 240px;max-width:44ch">
         <p class="vm-hint" style="margin:24px 0 8px">El calendario es el mismo en el selector de fecha y en línea. Se maneja con el teclado: flechas para moverse entre días, Re Pág y Av Pág para cambiar de mes, Inicio y Fin para la semana, Enter para elegir y Esc para cerrar.</p>
-        <p class="vm-hint" style="margin:0">Hoy lleva fondo gris claro; el día elegido, fondo azul; los días con eventos, un punto. Sin bordes en los días.</p>
+        <p class="vm-hint" style="margin:0">Hoy lleva fondo gris claro; el día elegido, fondo azul; los días con eventos, un círculo naranja sólido con el número en blanco (rojo si es festivo, clase <code>is-holiday</code>). Si hoy tiene evento, conserva un anillo azul.</p>
       </div>
     </div>
 
@@ -979,12 +987,14 @@ if (VmSignature.isEmpty('FirmaRecibe')) { … }                   // validar ant
     </div>
   </div>
   <pre><code>VmToast.success('Orden guardada');
+VmToast.danger('No se pudo enviar. Revisa tu conexión.');
+VmToast.success('Orden eliminada', { action: { label: 'Deshacer', onClick: restaurar } });   // fijo hasta que lo cierren
 if (await VmConfirm({ title:'¿Eliminar la orden OV-0151?', message:'No se puede deshacer.', type:'danger' })) { … }</code></pre>
   <div class="tbl-wrap"><table class="tbl">
     <thead><tr><th scope="col">Componente</th><th scope="col">Cuándo</th><th scope="col">Accesibilidad</th></tr></thead>
     <tbody>
       <tr><td>Alerta <code>.vm-alert</code></td><td>Aviso que debe leerse antes de seguir</td><td>Ícono + texto; <code>role="alert"</code> solo si aparece de repente</td></tr>
-      <tr><td>Toast <code>VmToast</code></td><td>Confirmar algo que ya pasó, en lugar de <code>alert()</code></td><td><code>role="status"</code>; 5 s, o fijo si trae acción</td></tr>
+      <tr><td>Toast <code>VmToast</code></td><td>Confirmar algo que ya pasó, en lugar de <code>alert()</code>. Sale abajo a la derecha en el color sólido de su estado (<code>success</code> verde, <code>info</code> azul, <code>warning</code> naranja, <code>danger</code> rojo) con texto blanco y una barra que muestra el tiempo que le queda</td><td><code>role="status"</code>; 5 s, se detiene con el mouse o el foco encima; fijo y sin barra si trae acción</td></tr>
       <tr><td>Modal <code>.vm-modal</code></td><td>Tarea corta que interrumpe a propósito</td><td>Atrapa el foco, Esc cierra, regresa el foco</td></tr>
       <tr><td>Confirmación <code>data-vm-confirm</code></td><td>Antes de algo destructivo</td><td>El botón repite el verbo</td></tr>
       <tr><td>Tooltip <code>data-vm-tip</code></td><td>Nombre de un botón de solo ícono</td><td>Aparece también con el teclado</td></tr>
@@ -1056,7 +1066,7 @@ VmModal.open('nuevaReunion');  VmModal.close('nuevaReunion');</code></pre>
     <thead><tr><th scope="col">Componente</th><th scope="col">Marcado</th><th scope="col">Notas</th></tr></thead>
     <tbody>
       <tr><td>Pestañas</td><td><code>[data-vm-tabs]</code> + <code>.vm-tab</code></td><td><code>role="tablist"</code>, flechas del teclado</td></tr>
-      <tr><td>Segmentos</td><td><code>.vm-segment</code></td><td>2 a 4 filtros de la misma vista</td></tr>
+      <tr><td>Segmentos</td><td><code>.vm-segment</code></td><td>2 a 4 filtros de la misma vista (Semana · Mes · Trimestre). Pastilla blanca con filo fino; la opción elegida va en azul de acción con <code>aria-pressed="true"</code></td></tr>
       <tr><td>Migas de pan</td><td><code>ol.vm-breadcrumb</code></td><td><code>aria-current="page"</code> en la última</td></tr>
     </tbody>
   </table></div>
@@ -1106,10 +1116,10 @@ document.addEventListener('vm:palette-select', e =&gt; { /* e.detail.item: sin h
 <!-- ================= DATOS ================= -->
 <section class="doc" id="datos" aria-labelledby="h-datos">
   <h2 id="h-datos">Datos</h2>
-  <p class="lead">Insignias para estados, KPI para un número importante, progreso contra una meta, la tabla de consulta (<code>VmGrid</code>) para listas de registros y la tabla simple para detalles cortos.</p>
+  <p class="lead">Insignias para estados, KPI para un número importante (su tendencia va en una pastilla: <code>.vm-kpi-delta.is-good</code> verde, <code>.is-bad</code> roja, sin clase gris), progreso contra una meta, la tabla de consulta (<code>VmGrid</code>) para listas de registros y la tabla simple para detalles cortos.</p>
   <div class="demo">
-    <div class="vm-kpi"><span class="vm-kpi-label">Piezas por hora</span><span class="vm-kpi-value">412</span><span class="vm-kpi-delta is-good" style="display:flex;align-items:center;gap:6px"><i data-lucide="trending-up" width="16" height="16" stroke-width="2" aria-hidden="true"></i>3.2 % más que la semana pasada</span></div>
-    <div class="vm-kpi"><span class="vm-kpi-label">Desviaciones abiertas</span><span class="vm-kpi-value">17</span><span class="vm-kpi-delta is-bad" style="display:flex;align-items:center;gap:6px"><i data-lucide="trending-up" width="16" height="16" stroke-width="2" aria-hidden="true"></i>5 más que la semana pasada</span></div>
+    <div class="vm-kpi"><span class="vm-kpi-label">Piezas por hora</span><span class="vm-kpi-value">412</span><span class="vm-kpi-delta is-good"><i data-lucide="trending-up" width="16" height="16" stroke-width="2" aria-hidden="true"></i>3.2 % más que la semana pasada</span></div>
+    <div class="vm-kpi"><span class="vm-kpi-label">Desviaciones abiertas</span><span class="vm-kpi-value">17</span><span class="vm-kpi-delta is-bad"><i data-lucide="trending-up" width="16" height="16" stroke-width="2" aria-hidden="true"></i>5 más que la semana pasada</span></div>
     <div class="vm-kpi" style="gap:10px"><span class="vm-kpi-label">Auditorías del año</span>
       <div class="vm-progress" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" aria-label="Auditorías del año"><span style="width:62%"></span><i class="goal" style="left:75%" aria-hidden="true"></i></div>
       <span class="vm-hint">62 de 100 · meta 75</span></div>
@@ -1157,7 +1167,7 @@ grid.el.addEventListener('vm:grid-action', e =&gt; { /* e.detail = { action, id,
   </div>
 
   <h3 id="h-tabla">Tabla simple</h3>
-  <p>Para detalles cortos que no necesitan buscar, filtrar ni paginar: partidas de un pedido, un resumen. <code>.vm-grid</code> envuelve un <code>&lt;table&gt;</code> normal; las cifras llevan <code>.num</code> y los totales van en <code>&lt;tfoot&gt;</code> (<code>.is-total</code> en el renglón final). Con <code>.is-stack</code> y <code>data-label</code> en cada celda, en celular cada fila se vuelve una tarjeta. Con <code>.is-sticky</code> y una altura máxima, el encabezado se queda arriba al bajar. Si la tabla tiene scroll, <code>vimo-ui.js</code> le da el foco para desplazarla con el teclado.</p>
+  <p>Para detalles cortos que no necesitan buscar, filtrar ni paginar: partidas de un pedido, un resumen. <code>.vm-grid</code> envuelve un <code>&lt;table&gt;</code> normal; las cifras llevan <code>.num</code> y los totales van en <code>&lt;tfoot&gt;</code> (<code>.is-total</code> en el renglón final). Dentro de una tarjeta, un panel de gráfica o un acordeón, la tabla no lleva marco propio (la tarjeta ya lo pone), así no queda doble marco; suelta sobre el fondo sí lleva el suyo. Con <code>.is-stack</code> y <code>data-label</code> en cada celda, en celular cada fila se vuelve una tarjeta. Con <code>.is-sticky</code> y una altura máxima, el encabezado se queda arriba al bajar. Si la tabla tiene scroll, <code>vimo-ui.js</code> le da el foco para desplazarla con el teclado.</p>
   <div class="demo col">
     <div class="vm-grid is-stack" role="region" aria-labelledby="tSimT"><table>
       <caption id="tSimT">Partidas de OV-2026-0151</caption>
@@ -1244,9 +1254,10 @@ grid.el.addEventListener('vm:grid-action', e =&gt; { /* e.detail = { action, id,
     contra el fondo en tema claro y oscuro. El tema oscuro usa sus propios valores.
     En pasteles, donas y dispersión, donde cualquier color puede quedar junto a otro, usa <b>3 series como máximo</b>
     o pon etiquetas.</p>
+  <p>Para la tendencia de una o dos series usa <code>type: 'area'</code>: cada línea lleva debajo un relleno degradado de su color, fuerte junto a la línea y casi transparente abajo. Con tres series o más, usa <code>line</code> para que los rellenos no se encimen.</p>
   <div class="chart-palette">
-    <span><i style="background:var(--vm-chart-1)"></i><code>--vm-chart-1</code> Azul #2149A5</span>
-    <span><i style="background:var(--vm-chart-6)"></i><code>--vm-chart-6</code> Verde #45A768</span>
+    <span><i style="background:var(--vm-chart-1)"></i><code>--vm-chart-1</code> Azul #0066CC</span>
+    <span><i style="background:var(--vm-chart-6)"></i><code>--vm-chart-6</code> Verde #16A34A</span>
     <span><i style="background:var(--vm-chart-2)"></i><code>--vm-chart-2</code> Naranja #E8710A</span>
     <span><i style="background:var(--vm-chart-5)"></i><code>--vm-chart-5</code> Rosa #D6408B</span>
     <span><i style="background:var(--vm-chart-4)"></i><code>--vm-chart-4</code> Ámbar #BD8D00</span>
@@ -1443,7 +1454,7 @@ VmProgress.set(el, 70);                                      // actualizar con a
       <tr><td><code>.is-locked</code></td><td>El usuario no tiene permiso</td><td><code>lock</code></td><td>Solicitar acceso</td></tr>
     </tbody>
   </table></div>
-  <p>Modificadores: <code>.is-boxed</code> agrega el borde punteado y <code>.is-compact</code> lo reduce para usarlo dentro de una tarjeta o un panel.</p>
+  <p>Modificadores: <code>.is-boxed</code> lo pone como tarjeta (fondo blanco, filo fino y sombra suave, con título en negritas más grande) para que no quede suelto en la página, y <code>.is-compact</code> le quita relleno para usarlo dentro de una tarjeta o un panel. El ícono va en un cuadro redondeado teñido del color de la variante.</p>
 </section>
 
 <!-- ================= ARRASTRAR Y SOLTAR ================= -->
@@ -1719,7 +1730,7 @@ agenda.on('range', async r =&gt; agenda.setEvents(await api.eventos(r.desde, r.h
   <p class="lead">Estas decisiones bloquean la publicación de la v1.0 o cambian lo que dice esta guía. Revisadas el 19 de noviembre de 2026.</p>
   <ul class="checks">
     <li><input type="checkbox" id="p1" checked><label for="p1"><b>Licencia de ApexGrid.</b> Resuelto: no hay licencia; <code>VmGrid</code> usa Tabulator 6.7.1 (MIT).</label></li>
-    <li><input type="checkbox" id="p2" checked><label for="p2"><b>Colores de departamento.</b> Resuelto: no hay tokens <code>--dept-*</code>; cada departamento trae su color en los datos (<code>--dc</code>) y la librería lo mezcla con blanco (<code>--vm-accent-mix</code>). Queda revisar el contraste con los colores reales cuando vengan de <code>meax_db</code>.</label></li>
+    <li><input type="checkbox" id="p2" checked><label for="p2"><b>Colores de departamento.</b> Resuelto: no hay tokens <code>--dept-*</code>; cada departamento trae su color en los datos (<code>--dc</code>) y la librería lo pinta en cuadros sólidos con ícono blanco (<code>--vm-tile-mix</code>) y en color pleno en los acentos (<code>--vm-accent-mix</code>). Queda revisar el contraste con los colores reales cuando vengan de <code>meax_db</code>.</label></li>
     <li><input type="checkbox" id="p7" checked><label for="p7"><b>Logotipo.</b> Resuelto: SVG, PNG, favicon e íconos de app <code>vimo-*</code> en <code>/vimo/img/</code>, generados con <code>logo-vimo/generar-logo.py</code>. Ver <a href="#iconos">Iconografía y logotipo</a>.</label></li>
     <li><input type="checkbox" id="p9" checked><label for="p9"><b>Referencia de código.</b> Resuelto: todos los ejemplos de esta guía usan <code>vm-*</code>; Blazor (<code>Vimo.Blazor</code>) y el calendario tienen su sección con el prefijo nuevo.</label></li>
     <li><input type="checkbox" id="p3" checked><label for="p3"><b>Paleta de gráficas.</b> Resuelto: validada para daltonismo y contraste en tema claro y oscuro; se usa en el orden azul, verde, naranja, rosa, ámbar y turquesa. Ver <a href="#graficas">Gráficas</a>.</label></li>
