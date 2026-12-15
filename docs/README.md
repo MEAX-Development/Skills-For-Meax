@@ -5,6 +5,8 @@ tu código y cómo seguir trabajando después.
 
 Los `SKILL.md` son las instrucciones que sigue Claude. Estas guías son para ti.
 
+¿Vas a crear o cambiar una skill? Ve [Publicar skills](publicar-skills.md).
+
 ## ¿Cuál necesito?
 
 | Quiero… | Skill | Funciona con | Guía |

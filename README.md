@@ -166,10 +166,14 @@ secreta. Esa herramienta y la frase **no** están en este repo.
   Lo que sí se edita a mano: `SKILL.md`, `reference/diseno.md` y `reference/equivalencias.md`. Los
   sistemas ya migrados se actualizan corriendo la skill otra vez (modo actualización).
 
+- **Publicar:** el proceso completo, para una skill nueva o un cambio, está en
+  [Publicar skills](docs/publicar-skills.md). Una skill nueva, además de fusionarse a `main`, se activa
+  una vez en la configuración administrada de claude.ai; si no, no le llega a nadie.
+
 - **Versiones:** `translate-system`, `connect-meaxone` y `meax-style` no fijan `version` a propósito,
   así que cada push a `main` es una versión nueva. Con la sincronización automática de la
   organización, el cambio les llega a todos en su siguiente sesión de Claude Code. `meax-vault` sí fija
-  su versión, en tres lugares que deben decir lo mismo, y tiene un paso extra al publicarse: ve "Al
+  su versión, en tres lugares que deben decir lo mismo: si no la subes, el cambio no llega. Ve "Al
   publicar una versión nueva de esta skill" en su [`SKILL.md`](plugins/meax-vault/skills/meax-vault/SKILL.md).
 
 - **Guías** (`docs/`): si cambia lo que una skill pregunta, instala o deja en el proyecto, actualiza
